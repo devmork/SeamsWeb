@@ -10,10 +10,11 @@ import { navigationData } from '@/config/navigation';
 import { NavItem } from '@/shared/components/NavItem';
 import { NavUser } from '@/shared/components/NavUser';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
+import type { UserRole } from '@/features/auth/types';
 import { Separator } from '../../components/ui/separator';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
-  role: 'superadmin' | 'admin' | 'student' | 'officer';
+  role: UserRole;
 }
 
 export function AppSidebar({ role, ...props }: AppSidebarProps) {

@@ -2,10 +2,11 @@ import { redirect } from '@tanstack/react-router';
 import { normalizeRole, type UserRole } from './types';
 import { useAuthStore } from './Stores/AuthStore';
 
-/** Where each role lands after login and when it strays out of its own area. */
+/** Where each role lands after login. */
 export const ROLE_HOME: Record<UserRole, string> = {
-  superadmin: '/superadmin/users',
-  admin: '/admin/students',
+  ceo: '/ceo/users',
+  headmaster: '/headmaster/students',
+  president: '/president/events',
   officer: '/officer/dashboard',
   student: '/student/dashboard',
 };

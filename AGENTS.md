@@ -51,3 +51,17 @@ Gotcha: `npm run lint` runs ESLint over the whole repo and currently reports err
 ## References
 
 - Design system notes: `docs/DESIGN.md`.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in `devmork/SeamsWeb` (via the `gh` CLI); the companion API repo `SeamsApp` has its own separate tracker. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Standard vocabulary — `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at this repo's root. See `docs/agents/domain.md`.

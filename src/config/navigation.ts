@@ -1,10 +1,8 @@
 import {
-  Building2,
   Calendar,
   ClipboardCheck,
   FileUser,
   LayoutDashboard,
-  ShieldUser,
   UserCog,
   Users,
 } from 'lucide-react';
@@ -20,37 +18,38 @@ type NavItemsByRole = {
   [role in UserRole]: NavItem[];
 };
 
-const adminItems: NavItem[] = [
-  { name: 'Students', url: '/admin/students', icon: Users },
-  { name: 'Officers', url: '/admin/officers', icon: ShieldUser },
-  { name: 'Events', url: '/admin/events', icon: Calendar },
-  { name: 'Applicants', url: '/admin/applicants', icon: FileUser },
-];
-
 export const navigationData = {
   navByRole: {
-    admin: [...adminItems],
-    // The superadmin console is Users-only; the admin screens live in the
-    // /admin area and are guarded to the admin role.
-    superadmin: [
-      { name: 'Users', url: '/superadmin/users', icon: UserCog },
-      { name: 'Departments', url: '/superadmin/departments', icon: Building2 },
+    // CEO console: manage users (headmasters can be registered as new users).
+    ceo: [
+      { name: 'Users', url: '/ceo/users', icon: UserCog },
     ],
+    // Headmaster console: handles student applications and manages students.
+    headmaster: [
+      { name: 'Students', url: '/headmaster/students', icon: Users },
+      { name: 'Applicants', url: '/headmaster/applicants', icon: FileUser },
+    ],
+    // President console: events + attendance reports; president can add officers.
+    president: [
+      { name: 'Events', url: '/president/events', icon: Calendar },
+      {
+        name: 'Attendance Reports',
+        url: '/president/attendance-reports',
+        icon: ClipboardCheck,
+      },
+    ],
+    // Officer displays the rotating session QR for students to scan.
+    officer: [
+      { name: 'Dashboard', url: '/officer/dashboard', icon: LayoutDashboard },
+    ],
+    // Student scans event attendance sessions.
     student: [
       { name: 'Dashboard', url: '/student/dashboard', icon: LayoutDashboard },
-      {
-        name: 'My Departments',
-        url: '/student/departments',
-        icon: Building2,
-      },
       {
         name: 'Attendance',
         url: '/student/attendance-history',
         icon: ClipboardCheck,
       },
-    ],
-    officer: [
-      { name: 'Dashboard', url: '/officer/dashboard', icon: LayoutDashboard },
     ],
   } satisfies NavItemsByRole,
 };

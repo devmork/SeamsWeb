@@ -8,6 +8,7 @@ import { Outlet, useLocation } from '@tanstack/react-router';
 import { navigationData } from '@/config/navigation';
 import { Toaster } from '@/components/ui/sonner';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
+import type { UserRole } from '@/features/auth/types';
 
 export default function AuthenticatedLayout() {
   const location = useLocation();
@@ -21,11 +22,7 @@ export default function AuthenticatedLayout() {
   // navigation lands, which used to peg the renderer.
   if (!user) return null;
 
-  const role = user.role.toLowerCase() as
-    | 'superadmin'
-    | 'admin'
-    | 'officer'
-    | 'student';
+  const role = user.role.toLowerCase() as UserRole;
   const navItems = navigationData.navByRole[role] || [];
 
   let currentTitle = 'Dashboard';
