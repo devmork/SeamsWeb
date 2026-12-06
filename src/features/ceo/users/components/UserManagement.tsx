@@ -98,8 +98,10 @@ export default function UserManagement() {
   const [pendingUserId, setPendingUserId] = useState<number | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-  // Role changes are a ceo-only operation on the backend.
+  // Role changes are a ceo-only operation on the backend; account activation is
+  // the school admin's.
   const canManageRoles = getCurrentUser()?.role === 'ceo';
+  const canDeactivate = getCurrentUser()?.role === 'school_admin';
 
   const loadUsers = async () => {
     setIsReloading(true);
@@ -128,6 +130,26 @@ export default function UserManagement() {
       (user.email?.toLowerCase().includes(q) ?? false)
     );
   });
+
+  const handleActiveToggle = async (user: ManagedUser) => {
+    const next = user.isActive === 1 ? 0 : 1;
+    setPendingUserId(user.id);
+    try {
+      const updated = await userService.setActive(user.id, next);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === user.id ? { ...u, isActive: updated.isActive } : u,
+        ),
+      );
+      toast.success(
+        `${displayName(user)} is now ${next === 1 ? 'active' : 'deactivated'}.`,
+      );
+    } catch (err) {
+      toast.error(errorMessage(err, 'Could not update the account.'));
+    } finally {
+      setPendingUserId(null);
+    }
+  };
 
   const handleRoleChange = async (user: ManagedUser, next: string) => {
     const current = user.role ?? NO_ROLE;
@@ -264,7 +286,17 @@ export default function UserManagement() {
                         )}
                       </TableCell>
                       <TableCell className="pr-6 text-right">
-                        <div className="flex justify-end">
+                        <div className="flex items-center justify-end gap-2">
+                          {canDeactivate && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={isPending}
+                              onClick={() => void handleActiveToggle(user)}
+                            >
+                              {user.isActive === 1 ? 'Deactivate' : 'Reactivate'}
+                            </Button>
+                          )}
                           <Select
                             value={value}
                             disabled={!canManageRoles || isPending}

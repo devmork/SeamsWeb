@@ -67,6 +67,14 @@ export const userService = {
     return toManagedUser(data);
   },
 
+  /** `PATCH /api/user/{userId}/status` — school_admin only. 1 active, 0 deactivated. */
+  async setActive(userId: number, active: number): Promise<ManagedUser> {
+    const { data } = await api.patch<UserDto>(`/user/${userId}/status`, {
+      active,
+    });
+    return toManagedUser(data);
+  },
+
   /** `DELETE /api/user/{userId}/roles/{role}` — ceo only. */
   async removeRole(userId: number, role: UserRole): Promise<ManagedUser> {
     const { data } = await api.delete<UserDto>(
