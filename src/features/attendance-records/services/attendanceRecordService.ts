@@ -5,7 +5,7 @@ import type {
 } from '../types';
 
 export const attendanceRecordService = {
-  /** `GET /api/attendance-record` — superadmin, admin, officer. */
+  /** `GET /api/attendance-record` — department_admin, officer. */
   getAll: async (): Promise<AttendanceRecordResponse[]> => {
     const { data } = await api.get<AttendanceRecordResponse[]>(
       '/attendance-record',
@@ -13,7 +13,7 @@ export const attendanceRecordService = {
     return data;
   },
 
-  /** `GET /api/attendance-record/attendance/{id}` — superadmin, admin, officer. */
+  /** `GET /api/attendance-record/attendance/{id}` — department_admin, officer. */
   getByAttendanceId: async (
     attendanceId: number,
   ): Promise<AttendanceRecordResponse[]> => {
@@ -23,7 +23,7 @@ export const attendanceRecordService = {
     return data;
   },
 
-  /** `POST /api/attendance-record` — superadmin, admin, officer. */
+  /** `POST /api/attendance-record` — department_admin, officer. */
   create: async (
     payload: AttendanceRecordRequest,
   ): Promise<AttendanceRecordResponse> => {

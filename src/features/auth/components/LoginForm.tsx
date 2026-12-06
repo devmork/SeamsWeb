@@ -58,10 +58,6 @@ export default function LoginForm() {
       const role = user.role;
       if (role === 'ceo') {
         navigate({ to: '/ceo/users' });
-      } else if (role === 'headmaster') {
-        navigate({ to: '/school-admin/students' });
-      } else if (role === 'president') {
-        navigate({ to: '/department-admin/events' });
       } else if (role === 'officer') {
         navigate({ to: '/officer/dashboard' });
       } else if (role === 'school_admin') {

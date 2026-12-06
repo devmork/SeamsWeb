@@ -9,9 +9,6 @@ export const ROLE_HOME: Record<UserRole, string> = {
   department_admin: '/department-admin/events',
   officer: '/officer/dashboard',
   student: '/student/dashboard',
-  // Legacy names kept until the contract step (#36); they land on the same screens.
-  headmaster: '/school-admin/students',
-  president: '/department-admin/events',
 };
 
 /**

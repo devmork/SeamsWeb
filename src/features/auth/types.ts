@@ -1,11 +1,9 @@
 export type UserRole =
   | 'ceo'
-  | 'headmaster'
-  | 'president'
-  | 'officer'
-  | 'student'
   | 'school_admin'
-  | 'department_admin';
+  | 'department_admin'
+  | 'officer'
+  | 'student';
 
 export interface User {
   id: number;
@@ -64,12 +62,10 @@ export type SchoolInfoData = {
 
 const ROLES: UserRole[] = [
   'ceo',
-  'headmaster',
-  'president',
-  'officer',
-  'student',
   'school_admin',
   'department_admin',
+  'officer',
+  'student',
 ];
 
 /** Backend roles are lowercase; anything unknown falls back to `student`. */

@@ -20,7 +20,7 @@ type NavItemsByRole = {
 
 export const navigationData = {
   navByRole: {
-    // CEO console: manage users (headmasters can be registered as new users).
+    // CEO console: manage users (school admins can be registered as new users).
     ceo: [
       { name: 'Users', url: '/ceo/users', icon: UserCog },
     ],
@@ -31,19 +31,6 @@ export const navigationData = {
     ],
     // Department admin console: events + attendance reports; can add officers.
     department_admin: [
-      { name: 'Events', url: '/department-admin/events', icon: Calendar },
-      {
-        name: 'Attendance Reports',
-        url: '/department-admin/attendance-reports',
-        icon: ClipboardCheck,
-      },
-    ],
-    // Legacy names kept until the contract step (#36); they land on the same screens.
-    headmaster: [
-      { name: 'Students', url: '/school-admin/students', icon: Users },
-      { name: 'Applicants', url: '/school-admin/applicants', icon: FileUser },
-    ],
-    president: [
       { name: 'Events', url: '/department-admin/events', icon: Calendar },
       {
         name: 'Attendance Reports',
