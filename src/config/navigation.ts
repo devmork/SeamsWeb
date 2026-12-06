@@ -24,17 +24,30 @@ export const navigationData = {
     ceo: [
       { name: 'Users', url: '/ceo/users', icon: UserCog },
     ],
-    // Headmaster console: handles student applications and manages students.
-    headmaster: [
-      { name: 'Students', url: '/headmaster/students', icon: Users },
-      { name: 'Applicants', url: '/headmaster/applicants', icon: FileUser },
+    // School admin console: handles student applications and manages students.
+    school_admin: [
+      { name: 'Students', url: '/school-admin/students', icon: Users },
+      { name: 'Applicants', url: '/school-admin/applicants', icon: FileUser },
     ],
-    // President console: events + attendance reports; president can add officers.
-    president: [
-      { name: 'Events', url: '/president/events', icon: Calendar },
+    // Department admin console: events + attendance reports; can add officers.
+    department_admin: [
+      { name: 'Events', url: '/department-admin/events', icon: Calendar },
       {
         name: 'Attendance Reports',
-        url: '/president/attendance-reports',
+        url: '/department-admin/attendance-reports',
+        icon: ClipboardCheck,
+      },
+    ],
+    // Legacy names kept until the contract step (#36); they land on the same screens.
+    headmaster: [
+      { name: 'Students', url: '/school-admin/students', icon: Users },
+      { name: 'Applicants', url: '/school-admin/applicants', icon: FileUser },
+    ],
+    president: [
+      { name: 'Events', url: '/department-admin/events', icon: Calendar },
+      {
+        name: 'Attendance Reports',
+        url: '/department-admin/attendance-reports',
         icon: ClipboardCheck,
       },
     ],
@@ -51,10 +64,6 @@ export const navigationData = {
         icon: ClipboardCheck,
       },
     ],
-    // Expand step: school_admin / department_admin are accepted role names but
-    // have no dedicated screens yet (added in a later ticket). They surface the
-    // nearest existing management console for now.
-    school_admin: [{ name: 'Users', url: '/ceo/users', icon: UserCog }],
-    department_admin: [{ name: 'Dashboard', url: '/officer/dashboard', icon: LayoutDashboard }],
+
   } satisfies NavItemsByRole,
 };

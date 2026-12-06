@@ -13,16 +13,14 @@ export interface ManagedUser {
 
 /**
  * Roles a ceo can create/assign. Order is ascending privilege.
- * Ceos register new headmasters; headmasters manage students; presidents
- * manage events/attendance/officers; officers display the session QR.
+ * Ceos register new school admins; school admins manage students; department
+ * admins manage events/attendance/officers; officers display the session QR.
  */
 export const ASSIGNABLE_ROLES: UserRole[] = [
-  'headmaster',
-  'president',
-  'officer',
-  'student',
   'school_admin',
   'department_admin',
+  'officer',
+  'student',
 ];
 
 export const NO_ROLE = 'none' as const;

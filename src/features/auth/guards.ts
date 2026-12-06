@@ -5,15 +5,13 @@ import { useAuthStore } from './Stores/AuthStore';
 /** Where each role lands after login. */
 export const ROLE_HOME: Record<UserRole, string> = {
   ceo: '/ceo/users',
-  headmaster: '/headmaster/students',
-  president: '/president/events',
+  school_admin: '/school-admin/students',
+  department_admin: '/department-admin/events',
   officer: '/officer/dashboard',
   student: '/student/dashboard',
-  // Expand step: school_admin / department_admin are accepted role names but
-  // have no dedicated screens yet (added in a later ticket). They land on the
-  // nearest existing management console for now.
-  school_admin: '/ceo/users',
-  department_admin: '/officer/dashboard',
+  // Legacy names kept until the contract step (#36); they land on the same screens.
+  headmaster: '/school-admin/students',
+  president: '/department-admin/events',
 };
 
 /**

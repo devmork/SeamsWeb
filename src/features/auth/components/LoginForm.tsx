@@ -59,15 +59,15 @@ export default function LoginForm() {
       if (role === 'ceo') {
         navigate({ to: '/ceo/users' });
       } else if (role === 'headmaster') {
-        navigate({ to: '/headmaster/students' });
+        navigate({ to: '/school-admin/students' });
       } else if (role === 'president') {
-        navigate({ to: '/president/events' });
+        navigate({ to: '/department-admin/events' });
       } else if (role === 'officer') {
         navigate({ to: '/officer/dashboard' });
       } else if (role === 'school_admin') {
-        navigate({ to: '/ceo/users' });
+        navigate({ to: '/school-admin/students' });
       } else if (role === 'department_admin') {
-        navigate({ to: '/officer/dashboard' });
+        navigate({ to: '/department-admin/events' });
       } else {
         navigate({ to: '/student/dashboard' });
       }
