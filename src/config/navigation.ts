@@ -30,6 +30,7 @@ export const navigationData = {
     school_admin: [
       { name: 'Students', url: '/school-admin/students', icon: Users },
       { name: 'Applicants', url: '/school-admin/applicants', icon: FileUser },
+      { name: 'Departments', url: '/school-admin/departments', icon: Building2 },
     ],
     // Department admin console: events + attendance reports; can add officers.
     department_admin: [
