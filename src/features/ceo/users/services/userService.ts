@@ -18,6 +18,8 @@ export interface CreateUserData {
   email: string;
   password: string;
   role: UserRole;
+  /** Required for every role except ceo. */
+  schoolId?: number;
 }
 
 function normalizeRole(role: string | null): UserRole | null {
@@ -54,6 +56,7 @@ export const userService = {
       email: payload.email,
       password: payload.password,
       role: payload.role,
+      schoolId: payload.schoolId,
     });
     return toManagedUser(data);
   },

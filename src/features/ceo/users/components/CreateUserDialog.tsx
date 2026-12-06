@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { UserRole } from '@/features/auth/types';
+import { schoolService } from '@/features/ceo/schools/services/schoolService';
+import type { ManagedSchool } from '@/features/ceo/schools/types';
 import { userService } from '../services/userService';
 import { ASSIGNABLE_ROLES } from '../types';
 
@@ -47,6 +49,8 @@ export default function CreateUserDialog({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<string>('student');
+  const [schoolId, setSchoolId] = useState<string>('');
+  const [schools, setSchools] = useState<ManagedSchool[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -55,7 +59,12 @@ export default function CreateUserDialog({
     setEmail('');
     setPassword('');
     setRole('student');
+    setSchoolId('');
     setError('');
+    void schoolService
+      .getSchools()
+      .then(setSchools)
+      .catch(() => setSchools([]));
   }, [open]);
 
   if (!open) return null;
@@ -69,6 +78,10 @@ export default function CreateUserDialog({
       setError('Password must be at least 8 characters.');
       return;
     }
+    if (!schoolId) {
+      setError('Choose the school the account belongs to.');
+      return;
+    }
 
     setIsSubmitting(true);
     setError('');
@@ -77,6 +90,7 @@ export default function CreateUserDialog({
         email: email.trim(),
         password,
         role: role as UserRole,
+        schoolId: Number(schoolId),
       });
       onCreated();
       onClose();
@@ -138,6 +152,27 @@ export default function CreateUserDialog({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>School</Label>
+            <Select value={schoolId} onValueChange={setSchoolId}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Choose a school" />
+              </SelectTrigger>
+              <SelectContent>
+                {schools.map((school) => (
+                  <SelectItem key={school.schoolId} value={String(school.schoolId)}>
+                    {school.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {schools.length === 0 && (
+              <p className="text-xs text-ink-muted">
+                Register a school first — every account belongs to one.
+              </p>
+            )}
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}

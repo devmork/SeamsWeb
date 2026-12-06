@@ -1,4 +1,5 @@
 import {
+  Building2,
   Calendar,
   ClipboardCheck,
   FileUser,
@@ -22,6 +23,7 @@ export const navigationData = {
   navByRole: {
     // CEO console: manage users (school admins can be registered as new users).
     ceo: [
+      { name: 'Schools', url: '/ceo/schools', icon: Building2 },
       { name: 'Users', url: '/ceo/users', icon: UserCog },
     ],
     // School admin console: handles student applications and manages students.
