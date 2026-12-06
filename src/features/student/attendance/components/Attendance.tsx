@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Building2,
   CalendarCheck,
   CalendarDays,
   CheckCircle2,
@@ -225,6 +226,12 @@ export default function Attendance() {
                               <CalendarDays size={11} />
                               {formatDate(group.date)}
                             </span>
+                            {group.departmentName && (
+                              <span className="flex items-center gap-1">
+                                <Building2 size={11} />
+                                {group.departmentName}
+                              </span>
+                            )}
                             <span className="flex items-center gap-1">
                               <Layers size={11} />
                               {group.sessions.length} session

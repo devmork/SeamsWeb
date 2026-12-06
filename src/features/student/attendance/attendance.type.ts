@@ -19,6 +19,8 @@ export interface AttendanceSessionMark {
 export interface EventAttendanceGroup {
   eventId: number;
   eventTitle: string;
+  /** The department that staged the event; history is grouped by it. */
+  departmentName: string | null;
   date: string;
   sessions: AttendanceSessionMark[];
 }
