@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FileUser,
   LayoutDashboard,
+  ShieldCheck,
   UserCog,
   Users,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ export const navigationData = {
     // Department admin console: events + attendance reports; can add officers.
     department_admin: [
       { name: 'Events', url: '/department-admin/events', icon: Calendar },
+      { name: 'Officers', url: '/department-admin/officers', icon: ShieldCheck },
       {
         name: 'Attendance Reports',
         url: '/department-admin/attendance-reports',
