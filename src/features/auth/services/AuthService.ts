@@ -26,6 +26,14 @@ export const resendVerification = async (email: string): Promise<void> => {
   await api.post('/auth/resend-verification', { email });
 };
 
+/** Accepts a school admin invitation: sets the password and creates the account. */
+export const acceptInvitation = async (
+  token: string,
+  password: string,
+): Promise<void> => {
+  await api.post('/invitation/accept', { token, password });
+};
+
 export const logIn = async (data: LoginData): Promise<AuthResponse> => {
   const response = await api.post<AuthResponse>('/auth/login', data, {
     // Bad credentials return 401 — that must not bounce the login form.

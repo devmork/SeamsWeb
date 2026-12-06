@@ -29,6 +29,7 @@ import {
   type SubscriptionStatus,
 } from '../types';
 import RegisterSchoolDialog from './RegisterSchoolDialog';
+import ReinviteAdminDialog from './ReinviteAdminDialog';
 
 function TableSkeleton() {
   return (
@@ -55,6 +56,7 @@ export default function SchoolManagement() {
   const [error, setError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [reinviteSchool, setReinviteSchool] = useState<ManagedSchool | null>(null);
 
   const loadSchools = async () => {
     setError(null);
@@ -199,14 +201,24 @@ export default function SchoolManagement() {
                         </div>
                       </TableCell>
                       <TableCell className="pr-6 text-right">
-                        <Button
-                          variant={school.active === 1 ? 'outline' : 'default'}
-                          size="sm"
-                          disabled={isPending}
-                          onClick={() => void handleActiveToggle(school)}
-                        >
-                          {school.active === 1 ? 'Close school' : 'Reopen school'}
-                        </Button>
+                        <div className="flex items-center justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={isPending}
+                            onClick={() => setReinviteSchool(school)}
+                          >
+                            Re-invite admin
+                          </Button>
+                          <Button
+                            variant={school.active === 1 ? 'outline' : 'default'}
+                            size="sm"
+                            disabled={isPending}
+                            onClick={() => void handleActiveToggle(school)}
+                          >
+                            {school.active === 1 ? 'Close school' : 'Reopen school'}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -221,6 +233,11 @@ export default function SchoolManagement() {
         open={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}
         onCreated={() => void loadSchools()}
+      />
+
+      <ReinviteAdminDialog
+        school={reinviteSchool}
+        onClose={() => setReinviteSchool(null)}
       />
     </div>
   );

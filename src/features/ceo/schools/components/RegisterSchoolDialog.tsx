@@ -26,6 +26,7 @@ export default function RegisterSchoolDialog({
 }: RegisterSchoolDialogProps) {
   const [name, setName] = useState('');
   const [domains, setDomains] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const parsedDomains = domains
@@ -33,7 +34,11 @@ export default function RegisterSchoolDialog({
     .map((d) => d.trim().toLowerCase())
     .filter(Boolean);
 
-  const canSubmit = name.trim().length > 0 && parsedDomains.length > 0 && !isSaving;
+  const canSubmit =
+    name.trim().length > 0 &&
+    parsedDomains.length > 0 &&
+    adminEmail.trim().length > 0 &&
+    !isSaving;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -42,10 +47,12 @@ export default function RegisterSchoolDialog({
       await schoolService.registerSchool({
         name: name.trim(),
         emailDomains: parsedDomains,
+        adminEmail: adminEmail.trim(),
       });
-      toast.success(`${name.trim()} registered with an active subscription.`);
+      toast.success(`${name.trim()} registered; the admin invitation was sent.`);
       setName('');
       setDomains('');
+      setAdminEmail('');
       onCreated();
       onClose();
     } catch {
@@ -63,8 +70,8 @@ export default function RegisterSchoolDialog({
         <DialogHeader>
           <DialogTitle>Register a school</DialogTitle>
           <DialogDescription>
-            Creates the school with an active subscription. Its email domains
-            decide which applicants belong to it.
+            Creates the school with an active subscription and invites its
+            admin. Its email domains decide which applicants belong to it.
           </DialogDescription>
         </DialogHeader>
 
@@ -88,6 +95,19 @@ export default function RegisterSchoolDialog({
             />
             <p className="text-xs text-ink-muted">
               Comma-separated. Each domain can belong to only one school.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="school-admin-email">School admin email</Label>
+            <Input
+              id="school-admin-email"
+              type="email"
+              value={adminEmail}
+              onChange={(e) => setAdminEmail(e.target.value)}
+              placeholder="admin@dmc.edu.ph"
+            />
+            <p className="text-xs text-ink-muted">
+              They receive an invitation and set their own password.
             </p>
           </div>
         </div>

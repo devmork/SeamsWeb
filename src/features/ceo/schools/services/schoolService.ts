@@ -5,6 +5,8 @@ import type { ManagedSchool, SubscriptionStatus } from '../types';
 export interface RegisterSchoolData {
   name: string;
   emailDomains: string[];
+  /** The invited school admin; the account is created when they accept. */
+  adminEmail: string;
 }
 
 export const schoolService = {
@@ -38,6 +40,11 @@ export const schoolService = {
       active,
     });
     return data;
+  },
+
+  /** `POST /api/school/{id}/invitation` — ceo only. Replaces the outstanding invite. */
+  async reissueInvitation(schoolId: number, email: string): Promise<void> {
+    await api.post(`/school/${schoolId}/invitation`, { email });
   },
 };
 
