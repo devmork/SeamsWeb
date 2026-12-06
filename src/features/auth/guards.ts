@@ -9,6 +9,11 @@ export const ROLE_HOME: Record<UserRole, string> = {
   president: '/president/events',
   officer: '/officer/dashboard',
   student: '/student/dashboard',
+  // Expand step: school_admin / department_admin are accepted role names but
+  // have no dedicated screens yet (added in a later ticket). They land on the
+  // nearest existing management console for now.
+  school_admin: '/ceo/users',
+  department_admin: '/officer/dashboard',
 };
 
 /**

@@ -1,4 +1,11 @@
-export type UserRole = 'ceo' | 'headmaster' | 'president' | 'officer' | 'student';
+export type UserRole =
+  | 'ceo'
+  | 'headmaster'
+  | 'president'
+  | 'officer'
+  | 'student'
+  | 'school_admin'
+  | 'department_admin';
 
 export interface User {
   id: number;
@@ -55,7 +62,15 @@ export type SchoolInfoData = {
   department: string;
 };
 
-const ROLES: UserRole[] = ['ceo', 'headmaster', 'president', 'officer', 'student'];
+const ROLES: UserRole[] = [
+  'ceo',
+  'headmaster',
+  'president',
+  'officer',
+  'student',
+  'school_admin',
+  'department_admin',
+];
 
 /** Backend roles are lowercase; anything unknown falls back to `student`. */
 export function normalizeRole(role: string | null | undefined): UserRole {

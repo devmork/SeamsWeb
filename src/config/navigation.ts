@@ -51,5 +51,10 @@ export const navigationData = {
         icon: ClipboardCheck,
       },
     ],
+    // Expand step: school_admin / department_admin are accepted role names but
+    // have no dedicated screens yet (added in a later ticket). They surface the
+    // nearest existing management console for now.
+    school_admin: [{ name: 'Users', url: '/ceo/users', icon: UserCog }],
+    department_admin: [{ name: 'Dashboard', url: '/officer/dashboard', icon: LayoutDashboard }],
   } satisfies NavItemsByRole,
 };

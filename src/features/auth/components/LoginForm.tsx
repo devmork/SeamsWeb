@@ -64,6 +64,10 @@ export default function LoginForm() {
         navigate({ to: '/president/events' });
       } else if (role === 'officer') {
         navigate({ to: '/officer/dashboard' });
+      } else if (role === 'school_admin') {
+        navigate({ to: '/ceo/users' });
+      } else if (role === 'department_admin') {
+        navigate({ to: '/officer/dashboard' });
       } else {
         navigate({ to: '/student/dashboard' });
       }

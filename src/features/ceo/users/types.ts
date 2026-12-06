@@ -21,6 +21,8 @@ export const ASSIGNABLE_ROLES: UserRole[] = [
   'president',
   'officer',
   'student',
+  'school_admin',
+  'department_admin',
 ];
 
 export const NO_ROLE = 'none' as const;
