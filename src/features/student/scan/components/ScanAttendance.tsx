@@ -35,9 +35,23 @@ import {
 } from '@/components/ui/card';
 import { attendanceService } from '@/features/student/attendance';
 import type { CameraPhase, ScanPhase, ScanSessionDetails } from '../scan.type';
-import scanService from '../services/ScanService';
+import scanService, { getScanRefusalMessage } from '../services/ScanService';
 
 type CameraErrorPhase = Exclude<CameraPhase, 'starting' | 'running'>;
+
+/**
+ * Shown for network, timeout and server failures (or a `409` without usable
+ * API copy) instead of leaking raw infrastructure text.
+ */
+const GENERIC_SCAN_ERROR =
+  'We couldn’t check that code. Check your connection and try again.';
+
+/**
+ * After resuming, ignore the exact token that just finished until the camera
+ * has had a moment to see a fresh frame. This stops a still-visible stale or
+ * already-recorded code from immediately resubmitting.
+ */
+const RESUBMIT_COOLDOWN_MS = 3_000;
 
 interface CameraErrorContent {
   icon: LucideIcon;
@@ -207,7 +221,7 @@ function CameraStatusPill({
 }) {
   if (scanPhase.status === 'submitting') {
     return (
-      <Badge variant="outline" className="gap-1.5" role="status">
+      <Badge variant="outline" className="gap-1.5">
         <LoaderCircle aria-hidden="true" className="animate-spin" />
         Checking…
       </Badge>
@@ -216,7 +230,7 @@ function CameraStatusPill({
 
   if (scanPhase.status === 'success') {
     return (
-      <Badge variant="success" className="gap-1.5" role="status">
+      <Badge variant="success" className="gap-1.5">
         <Check aria-hidden="true" />
         Recorded
       </Badge>
@@ -225,7 +239,7 @@ function CameraStatusPill({
 
   if (scanPhase.status === 'refused') {
     return (
-      <Badge variant="outline" className="gap-1.5" role="status">
+      <Badge variant="outline" className="gap-1.5">
         <CircleAlert aria-hidden="true" />
         Not recorded
       </Badge>
@@ -234,7 +248,7 @@ function CameraStatusPill({
 
   if (phase === 'starting') {
     return (
-      <Badge variant="outline" className="gap-1.5" role="status">
+      <Badge variant="outline" className="gap-1.5">
         <LoaderCircle aria-hidden="true" className="animate-spin" />
         Starting camera…
       </Badge>
@@ -243,7 +257,7 @@ function CameraStatusPill({
 
   if (phase === 'running') {
     return (
-      <Badge variant="success" className="gap-1.5" role="status">
+      <Badge variant="success" className="gap-1.5">
         <span
           aria-hidden="true"
           className="size-1.5 rounded-full bg-emerald-500"
@@ -254,7 +268,7 @@ function CameraStatusPill({
   }
 
   return (
-    <Badge variant="outline" className="gap-1.5" role="status">
+    <Badge variant="outline" className="gap-1.5">
       <CameraOff aria-hidden="true" />
       Camera off
     </Badge>
@@ -274,6 +288,24 @@ export default function ScanAttendance() {
   // Synchronous guard: the first frame wins before the next render lands, so
   // a burst of decoded frames can never start a second request.
   const submittingRef = useRef(false);
+  // Mirror the phase synchronously so a decoded frame cannot start a request
+  // before React has re-rendered the paused scanner.
+  const phaseRef = useRef<ScanPhase>({ status: 'idle' });
+  // The token behind the current success/refusal, plus the short same-token
+  // cooldown that applies when scanning resumes.
+  const lastTokenRef = useRef<string | null>(null);
+  const cooldownTokenRef = useRef<string | null>(null);
+  const cooldownUntilRef = useRef(0);
+
+  const updatePhase = useCallback((next: ScanPhase) => {
+    phaseRef.current = next;
+    setScanPhase(next);
+  }, []);
+
+  const armCooldown = useCallback((token: string | null) => {
+    cooldownTokenRef.current = token;
+    cooldownUntilRef.current = token ? Date.now() + RESUBMIT_COOLDOWN_MS : 0;
+  }, []);
 
   const stopStream = useCallback(() => {
     const stream =
@@ -291,11 +323,11 @@ export default function ScanAttendance() {
   const startCamera = useCallback(() => {
     stopStream();
     submittingRef.current = false;
-    setScanPhase({ status: 'idle' });
+    updatePhase({ status: 'idle' });
     setCameraPhase('starting');
     setCameraActive(true);
     setCameraKey((key) => key + 1);
-  }, [stopStream]);
+  }, [stopStream, updatePhase]);
 
   const handleCameraError = useCallback(
     (error: IScannerError) => {
@@ -343,39 +375,70 @@ export default function ScanAttendance() {
 
   const resetToIdle = useCallback(() => {
     // Releasing the guard here is what allows the next Session to be scanned;
-    // the Scanner itself stays mounted and simply resumes.
+    // the Scanner itself stays mounted and simply resumes. Restart the
+    // cooldown so the frame that produced the last result cannot replay.
+    armCooldown(lastTokenRef.current);
     submittingRef.current = false;
-    setScanPhase({ status: 'idle' });
-  }, []);
+    updatePhase({ status: 'idle' });
+  }, [armCooldown, updatePhase]);
 
-  const handleScan = useCallback((codes: IDetectedBarcode[]) => {
-    const token = codes[0]?.rawValue.trim();
-    if (!token || submittingRef.current) return;
+  const handleScan = useCallback(
+    (codes: IDetectedBarcode[]) => {
+      const token = codes[0]?.rawValue.trim();
+      if (!token) return;
 
-    submittingRef.current = true;
-    setScanPhase({ status: 'submitting' });
+      // A refusal or success is on screen: the scanner is paused and no
+      // submission may start until the Student acts.
+      if (submittingRef.current || phaseRef.current.status !== 'idle') return;
 
-    void (async () => {
-      try {
-        const result = await scanService.submitToken(token);
-        // Show the confirmation immediately; labels are an enhancement.
-        setScanPhase({ status: 'success', result, details: null });
-
-        const details = await resolveScanDetails(result.attendanceID);
-        if (!details) return;
-        setScanPhase((current) =>
-          current.status === 'success' &&
-          current.result.recordID === result.recordID
-            ? { ...current, details }
-            : current,
-        );
-      } catch {
-        // #89 turns this into the verbatim API refusal copy. For now a
-        // minimal generic retry placeholder keeps the scanner paused.
-        setScanPhase({ status: 'refused' });
+      if (
+        cooldownTokenRef.current === token &&
+        Date.now() < cooldownUntilRef.current
+      ) {
+        return;
       }
-    })();
-  }, []);
+      // A different code clears the cooldown immediately.
+      if (cooldownTokenRef.current !== token) armCooldown(null);
+
+      submittingRef.current = true;
+      lastTokenRef.current = token;
+      updatePhase({ status: 'submitting' });
+
+      void (async () => {
+        try {
+          const result = await scanService.submitToken(token);
+          // Show the confirmation immediately; labels are an enhancement.
+          updatePhase({ status: 'success', result, details: null });
+
+          const details = await resolveScanDetails(result.attendanceID);
+          if (!details) return;
+          if (
+            phaseRef.current.status === 'success' &&
+            phaseRef.current.result.recordID === result.recordID
+          ) {
+            updatePhase({ ...phaseRef.current, details });
+          }
+        } catch (error) {
+          // 409 with `{ error }` is the API's own explanation; anything else
+          // is a retryable failure we describe generically.
+          const refusal = getScanRefusalMessage(error);
+          // Guard the frame immediately, in case it decodes once more before
+          // the pause lands. "Try again" restarts the window, so reading the
+          // message cannot cause an instant re-refusal loop.
+          armCooldown(token);
+          updatePhase({
+            status: 'refused',
+            message: refusal ?? GENERIC_SCAN_ERROR,
+          });
+        } finally {
+          // Release the single-submission guard so the next scan can start;
+          // the phase keeps the scanner paused until Try again.
+          submittingRef.current = false;
+        }
+      })();
+    },
+    [armCooldown, updatePhase],
+  );
 
   const isIdle = scanPhase.status === 'idle';
   const errorContent =
@@ -394,8 +457,29 @@ export default function ScanAttendance() {
         )}`
       : null;
 
+  // One persistent live region announces progress and success. Refusals are
+  // announced by the visible `role="alert"` panel instead of being repeated
+  // here.
+  const liveScanMessage =
+    scanPhase.status === 'submitting'
+      ? 'Checking your attendance…'
+      : scanPhase.status === 'success'
+        ? `You’re marked present. Attendance recorded at ${formatRecordTime(
+            scanPhase.result.timestamp,
+          )}.`
+        : '';
+
   return (
     <div className="mx-auto w-full max-w-5xl">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {liveScanMessage}
+      </div>
+
       {/* Page header */}
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-popover px-5 py-4 shadow-md ring-1 ring-border">
         <div className="flex items-center gap-3">
@@ -415,6 +499,33 @@ export default function ScanAttendance() {
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {scanPhase.status === 'refused' && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3.5 lg:col-span-2">
+            <div
+              role="alert"
+              aria-atomic="true"
+              className="flex min-w-0 flex-1 items-start gap-3 text-destructive"
+            >
+              <CircleAlert
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0"
+              />
+              <p className="text-sm font-medium leading-relaxed">
+                {scanPhase.message}
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={resetToIdle}
+              className="shrink-0 border-destructive/30 bg-background text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              <RefreshCw aria-hidden="true" />
+              Try again
+            </Button>
+          </div>
+        )}
+
         {/* Scanner — the focal card */}
         <Card className="overflow-hidden">
           <CardHeader className="flex-row items-center justify-between gap-3">
@@ -494,10 +605,7 @@ export default function ScanAttendance() {
               )}
 
               {scanPhase.status === 'submitting' && (
-                <div
-                  role="status"
-                  className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-zinc-950/75 px-6 text-center"
-                >
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-zinc-950/75 px-6 text-center">
                   <LoaderCircle
                     aria-hidden="true"
                     className="size-7 animate-spin text-emerald-400"
@@ -512,10 +620,7 @@ export default function ScanAttendance() {
               )}
 
               {scanPhase.status === 'success' && (
-                <div
-                  role="status"
-                  className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-popover px-6 py-6 text-center"
-                >
+                <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-popover px-6 py-6 text-center">
                   <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                     <Check aria-hidden="true" className="size-6" />
                   </div>
@@ -564,35 +669,6 @@ export default function ScanAttendance() {
                   >
                     View attendance history
                   </Link>
-                </div>
-              )}
-
-              {scanPhase.status === 'refused' && (
-                <div
-                  role="alert"
-                  className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-zinc-950/80 px-6 text-center"
-                >
-                  <div className="flex size-11 items-center justify-center rounded-full bg-white/10">
-                    <CircleAlert
-                      aria-hidden="true"
-                      className="size-5 text-white/80"
-                    />
-                  </div>
-                  <p className="text-sm font-semibold text-white">
-                    We couldn’t check that code
-                  </p>
-                  <p className="max-w-xs text-xs leading-relaxed text-white/65">
-                    The code may have expired. Scan the current code again.
-                  </p>
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    onClick={resetToIdle}
-                    className="mt-1"
-                  >
-                    <RefreshCw aria-hidden="true" />
-                    Try again
-                  </Button>
                 </div>
               )}
 
