@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -67,8 +75,6 @@ export default function CreateUserDialog({
       .catch(() => setSchools([]));
   }, [open]);
 
-  if (!open) return null;
-
   const handleSubmit = async () => {
     if (!email.trim()) {
       setError('Email is required.');
@@ -101,19 +107,18 @@ export default function CreateUserDialog({
     }
   };
 
+  if (!open) return null;
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="bg-surface rounded-xl shadow-elevated w-full max-w-md mx-4 p-6">
-        <h2 className="text-lg font-semibold text-ink">New User</h2>
-        <p className="mt-1 mb-5 text-sm text-ink-muted">
-          Creates the account with the role you choose. Share the password with
-          the user.
-        </p>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New User</DialogTitle>
+          <DialogDescription>
+            Creates the account with the role you choose. Share the password
+            with the user.
+          </DialogDescription>
+        </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
@@ -156,7 +161,10 @@ export default function CreateUserDialog({
 
           <div className="flex flex-col gap-1.5">
             <Label>School</Label>
-            <Select value={schoolId} onValueChange={(v) => setSchoolId(v ?? '')}>
+            <Select
+              value={schoolId}
+              onValueChange={(v) => setSchoolId(v ?? '')}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Choose a school" />
               </SelectTrigger>
@@ -178,16 +186,11 @@ export default function CreateUserDialog({
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
 
-        <div className="mt-6 flex gap-3">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="flex-1"
-          >
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1">
+          <Button onClick={handleSubmit} disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <Loader2 size={14} className="mr-2 animate-spin" />
@@ -197,8 +200,8 @@ export default function CreateUserDialog({
               'Create User'
             )}
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
