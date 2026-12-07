@@ -43,7 +43,8 @@ import {
 const STEP_LABELS = ['Personal', 'School', 'Review'];
 
 const STUDENT_ID_PATTERN = /^\d{4}-\d{4}$/;
-const DMC_EMAIL_PATTERN = /^[^\s@]+@dmc\.edu\.ph$/i;
+// Any email domain may apply; the backend checks availability and OTPs.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type FormAlert = {
   title: string;
@@ -103,8 +104,8 @@ function PersonalInfoStep({
     lastName: !form.lastName.trim() ? 'Last name is required.' : '',
     email: !form.email.trim()
       ? 'Email is required.'
-      : !DMC_EMAIL_PATTERN.test(form.email.trim())
-        ? 'Email must be a valid @dmc.edu.ph address.'
+      : !EMAIL_PATTERN.test(form.email.trim())
+        ? 'Email must be a valid email address.'
         : '',
   };
 
@@ -214,7 +215,7 @@ function PersonalInfoStep({
           type="email"
           value={form.email}
           onChange={setRaw('email')}
-          placeholder="you@dmc.edu.ph"
+          placeholder="you@example.com"
           aria-invalid={showError('email') ? true : undefined}
           required
         />

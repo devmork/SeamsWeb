@@ -12,12 +12,17 @@ export interface ManagedUser {
 }
 
 /**
- * Roles a Super Admin can create/assign directly. Department admins are
- * created together with their department.
+ * Every role an account can display. Accounts arrive through their single
+ * creation door (seeded super admin, department registration, officer
+ * invite, approved student application) — there is no direct creation or
+ * role-change control to offer here.
  */
-export const ASSIGNABLE_ROLES: UserRole[] = ['department_officer', 'student'];
-
-export const NO_ROLE = 'none' as const;
+export const KNOWN_ROLES: UserRole[] = [
+  'super_admin',
+  'department_admin',
+  'department_officer',
+  'student',
+];
 
 export function displayName(user: ManagedUser): string {
   return user.userName?.trim() || user.email || `User ${user.id}`;

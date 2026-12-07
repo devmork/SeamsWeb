@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Loader2, Plus, Search, UserCog } from 'lucide-react';
+import { Loader2, Search, UserCog } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -12,23 +12,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import CreateUserDialog from './CreateUserDialog';
-import type { UserRole } from '@/features/auth/types';
 import { getCurrentUser } from '@/features/auth/services/AuthService';
 import { userService } from '../services/userService';
 import {
-  ASSIGNABLE_ROLES,
-  NO_ROLE,
   displayName,
   initialsOf,
   type ManagedUser,
@@ -96,13 +85,13 @@ export default function UserManagement() {
   const [isReloading, setIsReloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingUserId, setPendingUserId] = useState<number | null>(null);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-  // Role changes, account creation, and activation are Super Admin-only
-  // operations on the backend.
-  const canManageRoles = getCurrentUser()?.role === 'super_admin';
-  const canDeactivate = getCurrentUser()?.role === 'super_admin';
-  const canCreate = getCurrentUser()?.role === 'super_admin';
+  // Activation changes are Super Admin-only on the backend. There is no
+  // direct account creation or role-change door here: accounts arrive via
+  // department registration, officer invitation, or an approved student
+  // application, and the backend refuses every role change.
+  const currentUser = getCurrentUser();
+  const canDeactivate = currentUser?.role === 'super_admin';
 
   const loadUsers = async () => {
     setIsReloading(true);
@@ -152,35 +141,6 @@ export default function UserManagement() {
     }
   };
 
-  const handleRoleChange = async (user: ManagedUser, next: string) => {
-    const current = user.role ?? NO_ROLE;
-    if (next === current) return;
-
-    setPendingUserId(user.id);
-    try {
-      const updated =
-        next === NO_ROLE
-          ? // The account has no role yet — removing one is a no-op.
-            current === NO_ROLE
-            ? user
-            : await userService.removeRole(user.id, user.role as UserRole)
-          : await userService.assignRole(user.id, next as UserRole);
-
-      setUsers((prev) =>
-        prev.map((u) => (u.id === user.id ? { ...u, role: updated.role } : u)),
-      );
-      toast.success(
-        next === NO_ROLE
-          ? `Role removed from ${displayName(user)}.`
-          : `${displayName(user)} is now ${next}.`,
-      );
-    } catch (err) {
-      toast.error(errorMessage(err, 'Could not update the role.'));
-    } finally {
-      setPendingUserId(null);
-    }
-  };
-
   return (
     <div className="flex-1 min-w-0">
       <div className="pb-4">
@@ -188,27 +148,21 @@ export default function UserManagement() {
           <div className="space-y-1">
             <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Accounts</h1>
             <p className="text-sm text-muted-foreground">
-              Browse accounts and change the single role assigned to each one.
+              Browse accounts and activate or deactivate them. Accounts are
+              created through department registration, officer invitation, or
+              approved student applications.
             </p>
           </div>
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            {canCreate && (
-              <Button onClick={() => setIsCreateOpen(true)}>
-                <Plus className="size-4" />
-                New user
-              </Button>
-            )}
-            <div className="relative sm:w-72">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/60" />
-              <Input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name or email…"
-                aria-label="Search users"
-                className="pl-9"
-              />
-            </div>
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/60" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name or email…"
+              aria-label="Search users"
+              className="pl-9"
+            />
           </div>
         </div>
       </div>
@@ -247,13 +201,20 @@ export default function UserManagement() {
                   <TableHead>Email</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Role</TableHead>
-                  <TableHead className="text-right pr-6">Change role</TableHead>
+                  <TableHead className="text-right pr-6">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((user, index) => {
-                  const value = user.role ?? NO_ROLE;
                   const isPending = pendingUserId === user.id;
+                  const isSelf = currentUser?.id === user.id;
+                  // The backend refuses self-deactivation (409) and refuses
+                  // to deactivate the super admin seat — keep those controls
+                  // visibly unavailable instead of offering a doomed action.
+                  // Reactivation of any other account stays available.
+                  const deactivateBlocked =
+                    user.isActive === 1 &&
+                    (isSelf || user.role === 'super_admin');
                   return (
                     <TableRow key={user.id}>
                       <TableCell className="pl-6 text-muted-foreground/60 text-xs">
@@ -269,6 +230,9 @@ export default function UserManagement() {
                           <span className="font-medium text-foreground whitespace-nowrap">
                             {displayName(user)}
                           </span>
+                          {isSelf && (
+                            <Badge variant="outline">You</Badge>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="text-foreground/70">
@@ -289,40 +253,23 @@ export default function UserManagement() {
                         )}
                       </TableCell>
                       <TableCell className="pr-6 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {canDeactivate && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isPending}
-                              onClick={() => void handleActiveToggle(user)}
-                            >
-                              {user.isActive === 1 ? 'Deactivate' : 'Reactivate'}
-                            </Button>
-                          )}
-                          <Select
-                            value={value}
-                            disabled={!canManageRoles || isPending}
-                            onValueChange={(next) => {
-                              if (next) void handleRoleChange(user, next);
-                            }}
+                        {canDeactivate && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={isPending || deactivateBlocked}
+                            title={
+                              deactivateBlocked
+                                ? isSelf
+                                  ? 'You cannot deactivate your own account.'
+                                  : 'The super admin seat cannot be deactivated.'
+                                : undefined
+                            }
+                            onClick={() => void handleActiveToggle(user)}
                           >
-                            <SelectTrigger
-                              className="w-36"
-                              aria-label={`Change role for ${displayName(user)}`}
-                            >
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value={NO_ROLE}>No role</SelectItem>
-                              {ASSIGNABLE_ROLES.map((role) => (
-                                <SelectItem key={role} value={role}>
-                                  {role}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
+                            {user.isActive === 1 ? 'Deactivate' : 'Reactivate'}
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   );
@@ -339,12 +286,6 @@ export default function UserManagement() {
           {users.length !== 1 ? 's' : ''}
         </div>
       )}
-
-      <CreateUserDialog
-        open={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onCreated={() => void loadUsers()}
-      />
     </div>
   );
 }
