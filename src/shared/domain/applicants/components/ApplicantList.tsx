@@ -276,7 +276,7 @@ export default function ApplicantList() {
             {/* Filters */}
             <div className="flex flex-wrap gap-3 w-full lg:w-auto">
               {/* All Programs Filter */}
-              <Select value={filterProgram} onValueChange={setFilterProgram}>
+              <Select value={filterProgram} onValueChange={(v) => setFilterProgram(v ?? 'all')}>
                 <SelectTrigger className="w-full sm:w-42.5">
                   <SelectValue placeholder="All Programs" />
                 </SelectTrigger>
@@ -291,7 +291,7 @@ export default function ApplicantList() {
               </Select>
 
               {/* All Year Levels Filter */}
-              <Select value={filterYear} onValueChange={setFilterYear}>
+              <Select value={filterYear} onValueChange={(v) => setFilterYear(v ?? 'all')}>
                 <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="All Year Levels" />
                 </SelectTrigger>
@@ -306,7 +306,7 @@ export default function ApplicantList() {
               </Select>
 
               {/* All Status Filter */}
-              <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <Select value={filterStatus} onValueChange={(v) => setFilterStatus(v ?? 'all')}>
                 <SelectTrigger className="w-full sm:w-37.5">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
@@ -411,13 +411,8 @@ export default function ApplicantList() {
                 <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
                   <TableHead className="pl-6 w-12">
                     <Checkbox
-                      checked={
-                        allVisibleSelected
-                          ? true
-                          : someVisibleSelected
-                            ? 'indeterminate'
-                            : false
-                      }
+                      checked={allVisibleSelected}
+                      indeterminate={!allVisibleSelected && someVisibleSelected}
                       onCheckedChange={toggleSelectAll}
                       disabled={isBulkProcessing}
                       aria-label="Select all visible applicants"
@@ -441,7 +436,7 @@ export default function ApplicantList() {
                     <TableRow
                       key={student.applicationId}
                       className="group"
-                      data-state={isSelected ? 'selected' : undefined}
+                      aria-selected={isSelected || undefined}
                     >
                       {/* Checkbox */}
                       <TableCell className="pl-6">

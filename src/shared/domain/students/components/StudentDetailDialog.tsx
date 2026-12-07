@@ -269,7 +269,7 @@ export default function StudentDetailDialog({
                 {isEditing ? (
                   <Select
                     value={form?.course ?? ''}
-                    onValueChange={(v) => update({ course: v })}
+                    onValueChange={(v) => update({ course: v ?? undefined })}
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select program" />
@@ -293,7 +293,7 @@ export default function StudentDetailDialog({
                 {isEditing ? (
                   <Select
                     value={String(form?.yearLevel ?? '')}
-                    onValueChange={(v) => update({ yearLevel: v })}
+                    onValueChange={(v) => update({ yearLevel: v ?? undefined })}
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select year level" />

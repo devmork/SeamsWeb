@@ -127,7 +127,7 @@ export default function StudentList() {
             {/* Filters */}
             <div className="flex flex-wrap gap-3 w-full lg:w-auto">
               {/* Program Filter */}
-              <Select value={filterProgram} onValueChange={setFilterProgram}>
+              <Select value={filterProgram} onValueChange={(v) => setFilterProgram(v ?? 'all')}>
                 <SelectTrigger className="w-full sm:w-42.5">
                   <SelectValue placeholder="All Programs" />
                 </SelectTrigger>
@@ -142,7 +142,7 @@ export default function StudentList() {
               </Select>
 
               {/* Year Level Filter */}
-              <Select value={filterYear} onValueChange={setFilterYear}>
+              <Select value={filterYear} onValueChange={(v) => setFilterYear(v ?? 'all')}>
                 <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="All Year Levels" />
                 </SelectTrigger>
@@ -157,7 +157,7 @@ export default function StudentList() {
               </Select>
 
               {/* Status Filter */}
-              <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <Select value={filterStatus} onValueChange={(v) => setFilterStatus(v ?? 'all')}>
                 <SelectTrigger className="w-full sm:w-37.5">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>

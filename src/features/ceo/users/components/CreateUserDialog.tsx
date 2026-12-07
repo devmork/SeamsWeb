@@ -140,7 +140,7 @@ export default function CreateUserDialog({
 
           <div className="flex flex-col gap-1.5">
             <Label>Role</Label>
-            <Select value={role} onValueChange={setRole}>
+            <Select value={role} onValueChange={(v) => setRole(v ?? 'student')}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -156,7 +156,7 @@ export default function CreateUserDialog({
 
           <div className="flex flex-col gap-1.5">
             <Label>School</Label>
-            <Select value={schoolId} onValueChange={setSchoolId}>
+            <Select value={schoolId} onValueChange={(v) => setSchoolId(v ?? '')}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Choose a school" />
               </SelectTrigger>

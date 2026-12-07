@@ -162,7 +162,7 @@ function PersonalInfoStep({
           <FieldLabel htmlFor="suffix">Suffix(optional)</FieldLabel>
           <Select
             value={form.suffix}
-            onValueChange={(v) => setForm((p) => ({ ...p, suffix: v }))}
+            onValueChange={(v) => setForm((p) => ({ ...p, suffix: v ?? '' }))}
           >
             <SelectTrigger id="suffix" className="w-full">
               <SelectValue placeholder="Select" />
@@ -315,7 +315,7 @@ function SchoolInfoStep({
         </FieldLabel>
         <Select
           value={form.department}
-          onValueChange={(v) => setForm((p) => ({ ...p, department: v }))}
+          onValueChange={(v) => setForm((p) => ({ ...p, department: v ?? '' }))}
         >
           <SelectTrigger
             id="department"
@@ -369,7 +369,7 @@ function SchoolInfoStep({
         </FieldLabel>
         <Select
           value={form.yearLevel}
-          onValueChange={(v) => setForm((p) => ({ ...p, yearLevel: v }))}
+          onValueChange={(v) => setForm((p) => ({ ...p, yearLevel: v ?? '' }))}
         >
           <SelectTrigger
             id="yearLevel"

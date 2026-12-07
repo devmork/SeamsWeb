@@ -39,45 +39,45 @@ export function NavItem({
       <SidebarGroupLabel>Menu</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
-          <Collapsible key={item.name} asChild defaultOpen={item.isActive}>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                tooltip={item.name}
-                isActive={location.pathname === item.url}
-              >
-                <Link to={item.url}>
-                  <item.icon />
-                  <span>{item.name}</span>
-                </Link>
-              </SidebarMenuButton>
-              {item.items?.length ? (
-                <>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuAction className="data-[state=open]:rotate-90">
+          <Collapsible
+            key={item.name}
+            render={<SidebarMenuItem />}
+            defaultOpen={item.isActive}
+          >
+            <SidebarMenuButton
+              render={<Link to={item.url} />}
+              tooltip={item.name}
+              isActive={location.pathname === item.url}
+            >
+              <item.icon />
+              <span>{item.name}</span>
+            </SidebarMenuButton>
+            {item.items?.length ? (
+              <>
+                <CollapsibleTrigger
+                  render={
+                    <SidebarMenuAction className="transition-transform data-[panel-open]:rotate-90">
                       <ChevronRight />
                       <span className="sr-only">Toggle</span>
                     </SidebarMenuAction>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <SidebarMenuSub>
-                      {item.items?.map((subItem) => (
-                        <SidebarMenuSubItem key={subItem.name}>
-                          <SidebarMenuSubButton
-                            asChild
-                            isActive={location.pathname === subItem.url}
-                          >
-                            <Link to={subItem.url}>
-                              <span>{subItem.name}</span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      ))}
-                    </SidebarMenuSub>
-                  </CollapsibleContent>
-                </>
-              ) : null}
-            </SidebarMenuItem>
+                  }
+                />
+                <CollapsibleContent>
+                  <SidebarMenuSub>
+                    {item.items?.map((subItem) => (
+                      <SidebarMenuSubItem key={subItem.name}>
+                        <SidebarMenuSubButton
+                          render={<Link to={subItem.url} />}
+                          isActive={location.pathname === subItem.url}
+                        >
+                          <span>{subItem.name}</span>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    ))}
+                  </SidebarMenuSub>
+                </CollapsibleContent>
+              </>
+            ) : null}
           </Collapsible>
         ))}
       </SidebarMenu>

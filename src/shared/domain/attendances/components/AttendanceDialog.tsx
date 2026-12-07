@@ -163,7 +163,7 @@ export default function AttendanceDialog({
               </Label>
               <Select
                 value={form.session}
-                onValueChange={(v) => setField('session', v)}
+                onValueChange={(v) => setField('session', v ?? '')}
               >
                 <SelectTrigger
                   className={errors.session ? 'border-destructive' : ''}
@@ -186,7 +186,7 @@ export default function AttendanceDialog({
               </Label>
               <Select
                 value={form.logType}
-                onValueChange={(v) => setField('logType', v)}
+                onValueChange={(v) => setField('logType', v ?? '')}
               >
                 <SelectTrigger
                   className={errors.logType ? 'border-destructive' : ''}

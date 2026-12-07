@@ -303,9 +303,9 @@ export default function UserManagement() {
                           <Select
                             value={value}
                             disabled={!canManageRoles || isPending}
-                            onValueChange={(next) =>
-                              void handleRoleChange(user, next)
-                            }
+                            onValueChange={(next) => {
+                              if (next) void handleRoleChange(user, next);
+                            }}
                           >
                             <SelectTrigger
                               className="w-36"

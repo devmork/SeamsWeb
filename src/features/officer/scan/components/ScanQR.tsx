@@ -254,7 +254,7 @@ export default function ScanQR() {
             </label>
             <Select
               value={selectedEventId}
-              onValueChange={setSelectedEventId}
+              onValueChange={(v) => setSelectedEventId(v ?? '')}
               disabled={loadingEvents}
             >
               <SelectTrigger id="officer-event">
@@ -283,7 +283,7 @@ export default function ScanQR() {
             </label>
             <Select
               value={selectedAttendanceId}
-              onValueChange={setSelectedAttendanceId}
+              onValueChange={(v) => setSelectedAttendanceId(v ?? '')}
               disabled={!selectedEventId || loadingSessions}
             >
               <SelectTrigger id="officer-session">
