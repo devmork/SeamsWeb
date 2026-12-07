@@ -1,4 +1,4 @@
-import { Collapsible as CollapsiblePrimitive } from "radix-ui"
+import { Collapsible as CollapsiblePrimitive } from "@animate-ui/react/primitives/radix-ui"
 
 function Collapsible({
   ...props
