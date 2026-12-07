@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FileUser,
   LayoutDashboard,
+  ScanQrCode,
   ShieldCheck,
   UserCog,
   Users,
@@ -51,6 +52,11 @@ export const navigationData = {
     // Student scans event attendance sessions.
     student: [
       { name: 'Dashboard', url: '/student/dashboard', icon: LayoutDashboard },
+      {
+        name: 'Scan Attendance',
+        url: '/student/scan-attendance',
+        icon: ScanQrCode,
+      },
       {
         name: 'Attendance',
         url: '/student/attendance-history',
