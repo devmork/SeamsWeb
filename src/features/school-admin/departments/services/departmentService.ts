@@ -31,11 +31,6 @@ export const departmentService = {
     );
     return data;
   },
-
-  /** `DELETE /api/department/{id}` — refused while the department holds people or events. */
-  async deleteDepartment(departmentId: number): Promise<void> {
-    await api.delete(`/department/${departmentId}`);
-  },
 };
 
 export default departmentService;

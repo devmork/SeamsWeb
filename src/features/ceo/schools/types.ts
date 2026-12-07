@@ -5,6 +5,8 @@ export interface ManagedSchool {
   emailDomains: string[];
   /** 1 = operating, 0 = closed. */
   active: number;
+  /** The school admin's email: the accepted account, else the pending invitation. */
+  adminEmail: string | null;
   subscriptionStatus: SubscriptionStatus;
   statusChangedAt: string | null;
 }

@@ -102,6 +102,7 @@ export default function UserManagement() {
   // the school admin's.
   const canManageRoles = getCurrentUser()?.role === 'ceo';
   const canDeactivate = getCurrentUser()?.role === 'school_admin';
+  const canCreate = getCurrentUser()?.role === 'ceo';
 
   const loadUsers = async () => {
     setIsReloading(true);
@@ -191,10 +192,12 @@ export default function UserManagement() {
             </p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <Button onClick={() => setIsCreateOpen(true)}>
-              <Plus className="size-4" />
-              New user
-            </Button>
+            {canCreate && (
+              <Button onClick={() => setIsCreateOpen(true)}>
+                <Plus className="size-4" />
+                New user
+              </Button>
+            )}
             <div className="relative sm:w-72">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
               <Input

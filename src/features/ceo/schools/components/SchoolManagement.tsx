@@ -152,6 +152,7 @@ export default function SchoolManagement() {
               <TableHeader>
                 <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
                   <TableHead className="pl-6">School</TableHead>
+                  <TableHead>Admin</TableHead>
                   <TableHead>Email domains</TableHead>
                   <TableHead>Access</TableHead>
                   <TableHead>Subscription</TableHead>
@@ -165,6 +166,9 @@ export default function SchoolManagement() {
                     <TableRow key={school.schoolId}>
                       <TableCell className="pl-6 font-medium text-ink whitespace-nowrap">
                         {school.name}
+                      </TableCell>
+                      <TableCell className="text-ink-secondary text-xs">
+                        {school.adminEmail ?? '—'}
                       </TableCell>
                       <TableCell className="text-ink-secondary text-xs">
                         {school.emailDomains.join(', ') || '—'}

@@ -14,6 +14,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import AuthLayout from '@/shared/layouts/AuthLayout';
+import { ROLE_HOME } from '../guards';
 import { logIn } from '@/features/auth/services/AuthService';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
 import { normalizeRole, type AuthResponse, type User } from '@/features/auth/types';
@@ -55,18 +56,7 @@ export default function LoginForm() {
       const user = toUser(response);
       setUser(user);
 
-      const role = user.role;
-      if (role === 'ceo') {
-        navigate({ to: '/ceo/users' });
-      } else if (role === 'officer') {
-        navigate({ to: '/officer/dashboard' });
-      } else if (role === 'school_admin') {
-        navigate({ to: '/school-admin/students' });
-      } else if (role === 'department_admin') {
-        navigate({ to: '/department-admin/events' });
-      } else {
-        navigate({ to: '/student/dashboard' });
-      }
+      navigate({ to: ROLE_HOME[user.role] });
     },
     onError: () => {
       toast.error('Invalid email or password. Please try again.');
