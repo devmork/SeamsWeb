@@ -4,10 +4,9 @@ import { useAuthStore } from './Stores/AuthStore';
 
 /** Where each role lands after login. */
 export const ROLE_HOME: Record<UserRole, string> = {
-  ceo: '/ceo/users',
-  school_admin: '/school-admin/students',
+  super_admin: '/super-admin/applicants',
   department_admin: '/department-admin/events',
-  officer: '/officer/dashboard',
+  department_officer: '/department-officer/dashboard',
   student: '/student/dashboard',
 };
 

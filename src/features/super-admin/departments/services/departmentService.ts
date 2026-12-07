@@ -8,7 +8,7 @@ export interface CreateDepartmentData {
 }
 
 export const departmentService = {
-  /** `GET /api/department` — school_admin only, scoped to their school. */
+  /** `GET /api/department` — Super Admin only. */
   async getDepartments(): Promise<ManagedDepartment[]> {
     const { data } = await api.get<ManagedDepartment[]>('/department');
     return Array.isArray(data) ? data : [];

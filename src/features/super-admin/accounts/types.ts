@@ -12,10 +12,10 @@ export interface ManagedUser {
 }
 
 /**
- * Roles a ceo can create/assign directly. School admins are invitation-only and
- * department admins are created together with their department by a school admin.
+ * Roles a Super Admin can create/assign directly. Department admins are
+ * created together with their department.
  */
-export const ASSIGNABLE_ROLES: UserRole[] = ['officer', 'student'];
+export const ASSIGNABLE_ROLES: UserRole[] = ['department_officer', 'student'];
 
 export const NO_ROLE = 'none' as const;
 

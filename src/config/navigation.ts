@@ -23,17 +23,13 @@ type NavItemsByRole = {
 
 export const navigationData = {
   navByRole: {
-    // CEO console: manage users (school admins can be registered as new users).
-    ceo: [
-      { name: 'Schools', url: '/ceo/schools', icon: Building2 },
-      { name: 'Users', url: '/ceo/users', icon: UserCog },
-    ],
-    // School admin console: handles student applications and manages students.
-    school_admin: [
-      { name: 'Students', url: '/school-admin/students', icon: Users },
-      { name: 'Applicants', url: '/school-admin/applicants', icon: FileUser },
-      { name: 'Departments', url: '/school-admin/departments', icon: Building2 },
-      { name: 'Accounts', url: '/school-admin/accounts', icon: UserCog },
+    // Super Admin console: handles student applications and manages students,
+    // departments, and accounts.
+    super_admin: [
+      { name: 'Applicants', url: '/super-admin/applicants', icon: FileUser },
+      { name: 'Students', url: '/super-admin/students', icon: Users },
+      { name: 'Departments', url: '/super-admin/departments', icon: Building2 },
+      { name: 'Accounts', url: '/super-admin/accounts', icon: UserCog },
     ],
     // Department admin console: events + attendance reports; can add officers.
     department_admin: [
@@ -45,9 +41,9 @@ export const navigationData = {
         icon: ClipboardCheck,
       },
     ],
-    // Officer displays the rotating session QR for students to scan.
-    officer: [
-      { name: 'Dashboard', url: '/officer/dashboard', icon: LayoutDashboard },
+    // Department officer displays the rotating session QR for students to scan.
+    department_officer: [
+      { name: 'Dashboard', url: '/department-officer/dashboard', icon: LayoutDashboard },
     ],
     // Student scans event attendance sessions.
     student: [

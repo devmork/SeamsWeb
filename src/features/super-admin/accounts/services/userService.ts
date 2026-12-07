@@ -18,8 +18,6 @@ export interface CreateUserData {
   email: string;
   password: string;
   role: UserRole;
-  /** Required for every role except ceo. */
-  schoolId?: number;
 }
 
 function normalizeRole(role: string | null): UserRole | null {
@@ -38,36 +36,35 @@ function toManagedUser(dto: UserDto): ManagedUser {
 }
 
 export const userService = {
-  /** `GET /api/user` — ceo only. */
+  /** `GET /api/user` — Super Admin only. */
   async getUsers(): Promise<ManagedUser[]> {
     const { data } = await api.get<UserDto[]>('/user');
     return Array.isArray(data) ? data.map(toManagedUser) : [];
   },
 
-  /** `GET /api/user/{userId}` — ceo only. */
+  /** `GET /api/user/{userId}` — Super Admin only. */
   async getUser(userId: number): Promise<ManagedUser> {
     const { data } = await api.get<UserDto>(`/user/${userId}`);
     return toManagedUser(data);
   },
 
-  /** `POST /api/user` — ceo only. */
+  /** `POST /api/user` — Super Admin only. */
   async createUser(payload: CreateUserData): Promise<ManagedUser> {
     const { data } = await api.post<UserDto>('/user', {
       email: payload.email,
       password: payload.password,
       role: payload.role,
-      schoolId: payload.schoolId,
     });
     return toManagedUser(data);
   },
 
-  /** `POST /api/user/{userId}/roles` — ceo only. */
+  /** `POST /api/user/{userId}/roles` — Super Admin only. */
   async assignRole(userId: number, role: UserRole): Promise<ManagedUser> {
     const { data } = await api.post<UserDto>(`/user/${userId}/roles`, { role });
     return toManagedUser(data);
   },
 
-  /** `PATCH /api/user/{userId}/status` — school_admin only. 1 active, 0 deactivated. */
+  /** `PATCH /api/user/{userId}/status` — Super Admin only. 1 active, 0 deactivated. */
   async setActive(userId: number, active: number): Promise<ManagedUser> {
     const { data } = await api.patch<UserDto>(`/user/${userId}/status`, {
       active,
@@ -75,7 +72,7 @@ export const userService = {
     return toManagedUser(data);
   },
 
-  /** `DELETE /api/user/{userId}/roles/{role}` — ceo only. */
+  /** `DELETE /api/user/{userId}/roles/{role}` — Super Admin only. */
   async removeRole(userId: number, role: UserRole): Promise<ManagedUser> {
     const { data } = await api.delete<UserDto>(
       `/user/${userId}/roles/${encodeURIComponent(role)}`,

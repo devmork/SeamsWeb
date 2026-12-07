@@ -98,11 +98,11 @@ export default function UserManagement() {
   const [pendingUserId, setPendingUserId] = useState<number | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-  // Role changes are a ceo-only operation on the backend; account activation is
-  // the school admin's.
-  const canManageRoles = getCurrentUser()?.role === 'ceo';
-  const canDeactivate = getCurrentUser()?.role === 'school_admin';
-  const canCreate = getCurrentUser()?.role === 'ceo';
+  // Role changes, account creation, and activation are Super Admin-only
+  // operations on the backend.
+  const canManageRoles = getCurrentUser()?.role === 'super_admin';
+  const canDeactivate = getCurrentUser()?.role === 'super_admin';
+  const canCreate = getCurrentUser()?.role === 'super_admin';
 
   const loadUsers = async () => {
     setIsReloading(true);
@@ -186,7 +186,7 @@ export default function UserManagement() {
       <div className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Users</h1>
+            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Accounts</h1>
             <p className="text-sm text-muted-foreground">
               Browse accounts and change the single role assigned to each one.
             </p>

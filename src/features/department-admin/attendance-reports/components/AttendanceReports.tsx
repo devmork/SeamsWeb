@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { attendanceRecordService } from '@/features/officer/scan/services/AttendanceRecordService';
-import type { AttendanceRecordResponse } from '@/features/officer/scan/attendance-record.types';
+import { attendanceRecordService } from '@/features/department-officer/scan/services/AttendanceRecordService';
+import type { AttendanceRecordResponse } from '@/features/department-officer/scan/attendance-record.types';
 import { attendanceService } from '@/shared/domain/attendances';
 import type { Attendance } from '@/shared/domain/attendances';
 

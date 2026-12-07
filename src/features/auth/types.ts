@@ -1,8 +1,7 @@
 export type UserRole =
-  | 'ceo'
-  | 'school_admin'
+  | 'super_admin'
   | 'department_admin'
-  | 'officer'
+  | 'department_officer'
   | 'student';
 
 export interface User {
@@ -61,10 +60,9 @@ export type SchoolInfoData = {
 };
 
 const ROLES: UserRole[] = [
-  'ceo',
-  'school_admin',
+  'super_admin',
   'department_admin',
-  'officer',
+  'department_officer',
   'student',
 ];
 
