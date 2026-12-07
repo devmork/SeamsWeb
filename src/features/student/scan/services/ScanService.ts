@@ -1,5 +1,22 @@
+import { isAxiosError } from 'axios';
 import api from '@/service/api';
 import type { ScanResult } from '../scan.type';
+
+/**
+ * The API's user-facing refusal copy from a `409` (`{ error: string }`).
+ * Returns `null` for any other failure or an empty/missing message so the
+ * caller can fall back to a generic retry message.
+ */
+export function getScanRefusalMessage(error: unknown): string | null {
+  if (!isAxiosError(error) || error.response?.status !== 409) return null;
+
+  const data: unknown = error.response.data;
+  if (!data || typeof data !== 'object') return null;
+
+  const message = (data as { error?: unknown }).error;
+  if (typeof message !== 'string' || message.trim() === '') return null;
+  return message;
+}
 
 export const scanService = {
   /**

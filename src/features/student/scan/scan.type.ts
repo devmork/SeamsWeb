@@ -40,8 +40,8 @@ export type CameraPhase =
 /**
  * Scan flow phases.
  *
- * `refused` is the seam for #89: this ticket only renders a minimal generic
- * retry placeholder and leaves the API refusal copy/parsing to that ticket.
+ * `refused` carries the exact text to show: the API's own `error` message for
+ * a `409`, or a generic retry message for network/server failures.
  */
 export type ScanPhase =
   | { status: 'idle' }
@@ -51,4 +51,4 @@ export type ScanPhase =
       result: ScanResult;
       details: ScanSessionDetails | null;
     }
-  | { status: 'refused' };
+  | { status: 'refused'; message: string };
