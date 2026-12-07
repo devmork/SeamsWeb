@@ -233,7 +233,7 @@ function PersonalInfoStep({
 
       <ProgressBar current={0} />
 
-      <Button type="button" className="w-full" onClick={handleNext}>
+      <Button type="button" className="w-full rounded-xs" onClick={handleNext}>
         NEXT <ArrowRight className="ml-1 size-4" />
       </Button>
     </FieldGroup>
@@ -416,12 +416,12 @@ function SchoolInfoStep({
         <Button
           type="button"
           variant="outline"
-          className="flex-1"
+          className="flex-1 rounded-xs"
           onClick={onBack}
         >
           <ArrowLeft className="mr-1 size-4" /> BACK
         </Button>
-        <Button type="button" className="flex-1" onClick={handleNext}>
+        <Button type="button" className="flex-1 rounded-xs" onClick={handleNext}>
           NEXT <ArrowRight className="ml-1 size-4" />
         </Button>
       </div>
@@ -546,7 +546,7 @@ function ReviewStep({
         <Button
           type="button"
           variant="outline"
-          className="flex-1"
+          className="flex-1 rounded-xs"
           onClick={onBack}
           disabled={isSubmitting}
         >
@@ -554,7 +554,7 @@ function ReviewStep({
         </Button>
         <Button
           type="button"
-          className="flex-1"
+          className="flex-1 rounded-xs"
           onClick={handleConfirm}
           disabled={isSubmitting}
         >

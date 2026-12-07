@@ -81,18 +81,18 @@ export default function LoginForm() {
         </p>
       }
     >
+      <div className="flex flex-col gap-1">
+        <h1 className="type-heading-3">Welcome back!</h1>
+        <p className="type-body-sm text-ink-secondary">
+          School Event Attendance Management System
+        </p>
+      </div>
+
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="flex flex-col gap-6"
       >
-        <FieldGroup>
-          <div className="flex flex-col items-center gap-1 text-center">
-            <h1 className="type-heading-2">Welcome</h1>
-            <p className="text-sm text-balance text-muted-foreground">
-              Login to your account to continue
-            </p>
-          </div>
-
+        <FieldGroup className="gap-6">
           {/* Email Field */}
           <Field data-invalid={!!form.formState.errors.email}>
             <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -152,7 +152,11 @@ export default function LoginForm() {
           </Field>
 
           <Field>
-            <Button type="submit" disabled={loginMutation.isPending}>
+            <Button
+              type="submit"
+              disabled={loginMutation.isPending}
+              className="rounded-xs"
+            >
               {loginMutation.isPending ? 'Logging in...' : 'Log in'}
             </Button>
           </Field>
