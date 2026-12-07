@@ -109,7 +109,7 @@ export default function AttendanceList({ eventId }: AttendanceListProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-6">
-        <Loader2 size={20} className="animate-spin text-ink-faint" />
+        <Loader2 size={20} className="animate-spin text-muted-foreground/60" />
       </div>
     );
   }
@@ -117,7 +117,7 @@ export default function AttendanceList({ eventId }: AttendanceListProps) {
   return (
     <div className="flex flex-col gap-2">
       {sessions.length === 0 ? (
-        <div className="text-center py-4 text-sm text-ink-faint">
+        <div className="text-center py-4 text-sm text-muted-foreground/60">
           No sessions yet. Add one below.
         </div>
       ) : (
@@ -127,41 +127,41 @@ export default function AttendanceList({ eventId }: AttendanceListProps) {
           return (
             <div
               key={att.attendanceId}
-              className="bg-surface border border-hairline rounded-lg px-4 py-3 flex items-center gap-3"
+              className="bg-popover border border-border rounded-lg px-4 py-3 flex items-center gap-3"
             >
               <div
                 className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                  isSignIn ? 'bg-sticker-green-tint' : 'bg-sticker-orange-tint'
+                  isSignIn ? 'bg-emerald-50' : 'bg-orange-50'
                 }`}
               >
                 {isSignIn ? (
-                  <LogIn size={15} className="text-sticker-green-ink" />
+                  <LogIn size={15} className="text-emerald-700" />
                 ) : (
-                  <LogOut size={15} className="text-sticker-orange-ink" />
+                  <LogOut size={15} className="text-orange-700" />
                 )}
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-ink truncate">
+                <p className="font-medium text-sm text-foreground truncate">
                   {att.title}
                 </p>
                 <div className="flex flex-wrap items-center gap-2 mt-0.5">
                   <Badge
                     className={`text-xs px-1.5 py-0 ${
                       isSignIn
-                        ? 'bg-sticker-green-tint text-sticker-green-ink hover:bg-sticker-green-tint'
-                        : 'bg-sticker-orange-tint text-sticker-orange-ink hover:bg-sticker-orange-tint'
+                        ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50'
+                        : 'bg-orange-50 text-orange-700 hover:bg-orange-50'
                     }`}
                   >
                     {att.logType}
                   </Badge>
-                  <span className="text-xs text-ink-faint">
+                  <span className="text-xs text-muted-foreground/60">
                     🕐 {att.session}
                   </span>
-                  <span className="text-xs text-ink-faint flex items-center gap-1">
+                  <span className="text-xs text-muted-foreground/60 flex items-center gap-1">
                     <CalendarDays size={11} /> {formatDate(att.date)}
                   </span>
-                  <span className="text-xs text-ink-faint flex items-center gap-1">
+                  <span className="text-xs text-muted-foreground/60 flex items-center gap-1">
                     <Clock size={11} /> {formatTime(att.startTime)} –{' '}
                     {formatTime(att.endTime)}
                   </span>
@@ -172,7 +172,7 @@ export default function AttendanceList({ eventId }: AttendanceListProps) {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-7 w-7 text-ink-faint hover:text-ink-secondary"
+                  className="h-7 w-7 text-muted-foreground/60 hover:text-foreground/70"
                   onClick={() =>
                     setDialog({ open: true, mode: 'edit', attendance: att })
                   }
@@ -183,7 +183,7 @@ export default function AttendanceList({ eventId }: AttendanceListProps) {
                   size="icon"
                   variant="ghost"
                   disabled={isDeleting}
-                  className="h-7 w-7 text-ink-faint hover:text-destructive"
+                  className="h-7 w-7 text-muted-foreground/60 hover:text-destructive"
                   onClick={() => handleDelete(att)}
                 >
                   {isDeleting ? (
@@ -203,7 +203,7 @@ export default function AttendanceList({ eventId }: AttendanceListProps) {
         onClick={() =>
           setDialog({ open: true, mode: 'create', attendance: null })
         }
-        className="w-full mt-1 border border-dashed border-hairline rounded-lg py-2.5 text-sm text-ink-muted hover:border-primary/40 hover:text-primary hover:bg-primary-soft transition-colors flex items-center justify-center gap-1.5"
+        className="w-full mt-1 border border-dashed border-border rounded-lg py-2.5 text-sm text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
       >
         <Plus size={14} /> Add Attendance Session
       </button>

@@ -234,9 +234,9 @@ export default function ScanQR() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="type-eyebrow text-ink-muted">Officer Portal</p>
-        <h1 className="type-heading-2 mt-1 text-ink">Session QR</h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="text-xs font-semibold tracking-[0.125px] text-muted-foreground">Officer Portal</p>
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] mt-1 text-foreground">Session QR</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Display the rotating QR for students to scan, and watch arrivals as
           they happen.
         </p>
@@ -248,7 +248,7 @@ export default function ScanQR() {
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="officer-event"
-              className="text-xs font-medium text-ink-muted"
+              className="text-xs font-medium text-muted-foreground"
             >
               Event
             </label>
@@ -277,7 +277,7 @@ export default function ScanQR() {
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="officer-session"
-              className="text-xs font-medium text-ink-muted"
+              className="text-xs font-medium text-muted-foreground"
             >
               Attendance session
             </label>
@@ -305,9 +305,9 @@ export default function ScanQR() {
                   >
                     <span className="flex items-center gap-2">
                       {session.logType?.toLowerCase().includes('out') ? (
-                        <LogOut className="h-3.5 w-3.5 text-ink-muted" />
+                        <LogOut className="h-3.5 w-3.5 text-muted-foreground" />
                       ) : (
-                        <LogIn className="h-3.5 w-3.5 text-ink-muted" />
+                        <LogIn className="h-3.5 w-3.5 text-muted-foreground" />
                       )}
                       {formatSessionLabel(session)}
                     </span>
@@ -323,10 +323,10 @@ export default function ScanQR() {
         {/* QR stage — the focal object. */}
         <Card>
           <CardHeader>
-            <CardTitle className="type-title text-ink">
+            <CardTitle className="text-lg font-semibold leading-[1.4] text-foreground">
               {selectedEvent?.title ?? 'Session QR'}
             </CardTitle>
-            <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+            <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               {selectedAttendance ? (
                 <>
                   <span>{selectedAttendance.title}</span>
@@ -347,28 +347,28 @@ export default function ScanQR() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex min-h-80 flex-col items-center justify-center rounded-xl border border-hairline bg-canvas-soft/40">
+            <div className="flex min-h-80 flex-col items-center justify-center rounded-xl border border-border bg-muted/40">
               {!selectedAttendanceId ? (
                 <div className="flex flex-col items-center gap-2 px-8 py-10 text-center">
-                  <QrCode className="h-8 w-8 text-ink-faint" />
-                  <p className="text-sm text-ink-muted">
+                  <QrCode className="h-8 w-8 text-muted-foreground/60" />
+                  <p className="text-sm text-muted-foreground">
                     Select an event and session to display the QR code.
                   </p>
                 </div>
               ) : loadingQr ? (
                 <div className="flex flex-col items-center gap-2 px-8 py-10 text-center">
-                  <RefreshCw className="h-8 w-8 animate-spin text-ink-faint" />
-                  <p className="text-sm text-ink-muted">Generating QR code…</p>
+                  <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground/60" />
+                  <p className="text-sm text-muted-foreground">Generating QR code…</p>
                 </div>
               ) : qrSrc ? (
                 <div className="flex w-full flex-col items-center gap-3 px-6 py-6">
                   <img
                     src={qrSrc}
                     alt="Session attendance QR code"
-                    className="h-64 w-64 rounded-lg border border-hairline bg-surface object-contain"
+                    className="h-64 w-64 rounded-lg border border-border bg-popover object-contain"
                   />
                   <div className="flex w-full max-w-64 flex-col gap-1.5">
-                    <div className="flex items-center justify-between text-xs text-ink-muted">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <RefreshCw className="h-3.5 w-3.5" />
                         Refreshes in {countdown}s
@@ -378,7 +378,7 @@ export default function ScanQR() {
                       </span>
                     </div>
                     <div
-                      className="h-1 w-full overflow-hidden rounded-full bg-primary-soft"
+                      className="h-1 w-full overflow-hidden rounded-full bg-muted"
                       role="progressbar"
                       aria-label="Time until the QR code rotates"
                       aria-valuenow={countdown}
@@ -401,8 +401,8 @@ export default function ScanQR() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2 px-8 py-10 text-center">
-                  <QrCode className="h-8 w-8 text-ink-faint" />
-                  <p className="text-sm text-ink-muted">QR code unavailable.</p>
+                  <QrCode className="h-8 w-8 text-muted-foreground/60" />
+                  <p className="text-sm text-muted-foreground">QR code unavailable.</p>
                 </div>
               )}
             </div>
@@ -413,8 +413,8 @@ export default function ScanQR() {
         <Card className="flex flex-col">
           <CardHeader className="flex-row items-center justify-between gap-2">
             <div>
-              <CardTitle className="type-title text-ink">Scans</CardTitle>
-              <CardDescription className="text-xs text-ink-muted">
+              <CardTitle className="text-lg font-semibold leading-[1.4] text-foreground">Scans</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground">
                 Students who scanned this session
               </CardDescription>
             </div>
@@ -425,9 +425,9 @@ export default function ScanQR() {
           <CardContent className="flex-1">
             {scanHistory.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-16 text-center">
-                <QrCode className="h-8 w-8 text-ink-faint" />
-                <p className="text-sm font-medium text-ink">No scans yet</p>
-                <p className="text-xs text-ink-muted">
+                <QrCode className="h-8 w-8 text-muted-foreground/60" />
+                <p className="text-sm font-medium text-foreground">No scans yet</p>
+                <p className="text-xs text-muted-foreground">
                   Students appear here as they scan the QR.
                 </p>
               </div>
@@ -435,7 +435,7 @@ export default function ScanQR() {
               <ul
                 role="log"
                 aria-label="Attendance scan feed"
-                className="max-h-105 divide-y divide-hairline overflow-y-auto"
+                className="max-h-105 divide-y divide-border overflow-y-auto"
               >
                 {scanHistory.map((record) => (
                   <li
@@ -443,16 +443,16 @@ export default function ScanQR() {
                     className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">
+                      <p className="truncate text-sm font-medium text-foreground">
                         {record.fullName}
                       </p>
-                      <p className="truncate text-xs text-ink-muted">
+                      <p className="truncate text-xs text-muted-foreground">
                         {record.schoolStudentID}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <StatusBadge status={record.status} />
-                      <span className="text-[11px] tabular-nums text-ink-faint">
+                      <span className="text-[11px] tabular-nums text-muted-foreground/60">
                         {formatTime(record.timestamp)}
                       </span>
                     </div>

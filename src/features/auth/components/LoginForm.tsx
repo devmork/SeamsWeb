@@ -82,8 +82,8 @@ export default function LoginForm() {
       }
     >
       <div className="flex flex-col gap-1">
-        <h1 className="type-heading-3">Welcome back!</h1>
-        <p className="type-body-sm text-ink-secondary">
+        <h1 className="text-[22px] font-semibold leading-[1.3] tracking-[-0.3px]">Welcome back!</h1>
+        <p className="text-sm leading-normal text-foreground/70">
           School Event Attendance Management System
         </p>
       </div>

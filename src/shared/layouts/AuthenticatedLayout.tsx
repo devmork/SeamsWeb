@@ -46,10 +46,10 @@ export default function AuthenticatedLayout() {
     <SidebarProvider>
       <AppSidebar role={role} />
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b border-hairline bg-canvas px-4">
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-background px-4">
           <SidebarTrigger className="-ml-1" />
-          <div className="h-4 w-px bg-hairline mx-2" />
-          <span className="type-title text-ink">{currentTitle}</span>
+          <div className="h-4 w-px bg-border mx-2" />
+          <span className="text-lg font-semibold leading-[1.4] text-foreground">{currentTitle}</span>
         </header>
         <main className="p-4 md:p-6">
           <Outlet />

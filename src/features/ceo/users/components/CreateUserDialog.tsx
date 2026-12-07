@@ -177,7 +177,7 @@ export default function CreateUserDialog({
               </SelectContent>
             </Select>
             {schools.length === 0 && (
-              <p className="text-xs text-ink-muted">
+              <p className="text-xs text-muted-foreground">
                 Register a school first — every account belongs to one.
               </p>
             )}

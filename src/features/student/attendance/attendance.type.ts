@@ -2,6 +2,7 @@ export const AttendanceMarkStatus = {
   Absent: 0,
   Present: 1,
   Upcoming: 2,
+  Ongoing: 3,
 } as const;
 
 export type AttendanceMarkStatus =

@@ -58,8 +58,8 @@ export default function AttendanceReports() {
   return (
     <div className="flex flex-1 flex-col gap-4 py-6">
       <div>
-        <h1 className="type-heading-2 text-ink">Attendance Reports</h1>
-        <p className="text-sm text-ink-muted">
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Attendance Reports</h1>
+        <p className="text-sm text-muted-foreground">
           Scan history across all attendance sessions.
         </p>
       </div>
@@ -70,11 +70,11 @@ export default function AttendanceReports() {
         </Card>
       ) : loading ? (
         <Card>
-          <CardContent className="py-12 text-center text-ink-muted">Loading…</CardContent>
+          <CardContent className="py-12 text-center text-muted-foreground">Loading…</CardContent>
         </Card>
       ) : ordered.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-ink-muted">
+          <CardContent className="py-12 text-center text-muted-foreground">
             No attendance records yet.
           </CardContent>
         </Card>
@@ -88,28 +88,28 @@ export default function AttendanceReports() {
           <CardContent className="p-0">
             <table className="w-full border-collapse">
               <thead>
-                <tr className="border-b border-hairline bg-canvas-soft">
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-ink-muted">
+                <tr className="border-b border-border bg-muted">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Session
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-ink-muted">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Student
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-ink-muted">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wide text-ink-muted">
+                  <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Time
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {ordered.map((record) => (
-                  <tr key={record.recordID} className="border-b border-hairline last:border-0">
-                    <td className="px-6 py-3 text-ink">{sessionTitle(record.attendanceID)}</td>
-                    <td className="px-6 py-3 text-ink">{record.fullName}</td>
-                    <td className="px-6 py-3 text-ink">{STATUS_LABEL[record.status] ?? record.status}</td>
-                    <td className="px-6 py-3 text-right text-xs text-ink-muted">
+                  <tr key={record.recordID} className="border-b border-border last:border-0">
+                    <td className="px-6 py-3 text-foreground">{sessionTitle(record.attendanceID)}</td>
+                    <td className="px-6 py-3 text-foreground">{record.fullName}</td>
+                    <td className="px-6 py-3 text-foreground">{STATUS_LABEL[record.status] ?? record.status}</td>
+                    <td className="px-6 py-3 text-right text-xs text-muted-foreground">
                       {formatDate(record.timestamp)} · {formatTime(record.timestamp)}
                     </td>
                   </tr>

@@ -93,7 +93,7 @@ export default function RegisterSchoolDialog({
               onChange={(e) => setDomains(e.target.value)}
               placeholder="dmc.edu.ph"
             />
-            <p className="text-xs text-ink-muted">
+            <p className="text-xs text-muted-foreground">
               Comma-separated. Each domain can belong to only one school.
             </p>
           </div>
@@ -106,7 +106,7 @@ export default function RegisterSchoolDialog({
               onChange={(e) => setAdminEmail(e.target.value)}
               placeholder="admin@dmc.edu.ph"
             />
-            <p className="text-xs text-ink-muted">
+            <p className="text-xs text-muted-foreground">
               They receive an invitation and set their own password.
             </p>
           </div>

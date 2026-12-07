@@ -7,7 +7,7 @@ export default function AuthLayout({ children, footer }: AuthLayoutProps) {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       {/* Plain background panel */}
-      <div className="relative hidden overflow-hidden bg-canvas lg:block">
+      <div className="relative hidden overflow-hidden bg-background lg:block">
         <img
           src="/assets/backgrounds/hero-bg.jpg"
           alt=""
@@ -18,12 +18,12 @@ export default function AuthLayout({ children, footer }: AuthLayoutProps) {
       {/* Form side — card-less form centered on the canvas */}
       <div className="flex flex-col">
         <div className="flex flex-1 items-center justify-center p-6 md:p-10">
-          <div className="flex w-full max-w-sm flex-col gap-6 text-ink">
+          <div className="flex w-full max-w-sm flex-col gap-6 text-foreground">
             {children}
 
             {footer}
 
-            <p className="text-center text-xs text-ink-faint">
+            <p className="text-center text-xs text-muted-foreground/60">
               Powered by CCS - Developers
             </p>
           </div>

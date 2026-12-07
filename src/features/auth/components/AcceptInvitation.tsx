@@ -79,8 +79,8 @@ export default function AcceptInvitation({ token }: AcceptInvitationProps) {
   if (!token) {
     return (
       <div className="mx-auto w-full max-w-sm">
-        <h1 className="type-heading-2 text-ink">Invitation link is incomplete</h1>
-        <p className="mt-2 text-sm text-ink-muted">
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Invitation link is incomplete</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Open the link from your invitation email again, or ask the CEO to re-send
           it.
         </p>
@@ -90,8 +90,8 @@ export default function AcceptInvitation({ token }: AcceptInvitationProps) {
 
   return (
     <div className="mx-auto w-full max-w-sm">
-      <h1 className="type-heading-2 text-ink">Set your password</h1>
-      <p className="mt-2 mb-6 text-sm text-ink-muted">
+      <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Set your password</h1>
+      <p className="mt-2 mb-6 text-sm text-muted-foreground">
         You were invited to administer a school on Seams. Choose a password to
         activate your account.
       </p>
@@ -106,7 +106,7 @@ export default function AcceptInvitation({ token }: AcceptInvitationProps) {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 8 characters"
           />
-          <p className="text-xs text-ink-muted">{PASSWORD_HINT}</p>
+          <p className="text-xs text-muted-foreground">{PASSWORD_HINT}</p>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="invite-confirm">Confirm password</Label>

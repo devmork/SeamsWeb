@@ -112,15 +112,15 @@ export default function AttendanceDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-surface rounded-xl shadow-elevated w-full max-w-md mx-4 p-6">
+      <div className="bg-popover rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
         <div className="flex items-start justify-between mb-1">
           <div>
-            <h2 className="text-lg font-semibold text-ink">
+            <h2 className="text-lg font-semibold text-foreground">
               {mode === 'create' ? 'Add Attendance Session' : 'Edit Session'}
             </h2>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -131,7 +131,7 @@ export default function AttendanceDialog({
           </div>
           <button
             onClick={onClose}
-            className="text-ink-faint hover:text-ink-secondary transition-colors ml-4 mt-0.5"
+            className="text-muted-foreground/60 hover:text-foreground/70 transition-colors ml-4 mt-0.5"
           >
             ✕
           </button>

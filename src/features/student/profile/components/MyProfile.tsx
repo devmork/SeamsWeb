@@ -42,11 +42,11 @@ function InfoField({
   value: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg bg-canvas-soft border border-hairline px-4 py-3">
-      <p className="text-[11px] font-medium tracking-wide text-ink-faint uppercase mb-1">
+    <div className="rounded-lg bg-muted border border-border px-4 py-3">
+      <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
         {label}
       </p>
-      <p className="text-sm font-medium text-ink">{value ?? 'N/A'}</p>
+      <p className="text-sm font-medium text-foreground">{value ?? 'N/A'}</p>
     </div>
   );
 }
@@ -83,8 +83,8 @@ export default function MyProfile() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-24">
-        <Loader2 size={28} className="text-ink-faint animate-spin mb-3" />
-        <p className="text-sm text-ink-muted">Loading your profile…</p>
+        <Loader2 size={28} className="text-muted-foreground/60 animate-spin mb-3" />
+        <p className="text-sm text-muted-foreground">Loading your profile…</p>
       </div>
     );
   }
@@ -104,22 +104,22 @@ export default function MyProfile() {
 
   return (
     <div className="flex-1 min-w-0 max-w-4xl">
-      <div className="rounded-xl border border-hairline bg-surface overflow-hidden">
+      <div className="rounded-xl border border-border bg-popover overflow-hidden">
         {/* Cover band */}
-        <div className="h-24 bg-linear-to-r from-primary-soft to-sticker-sky-tint" />
+        <div className="h-24 bg-linear-to-r from-muted to-sky-100" />
 
         {/* Identity row */}
         <div className="px-6">
           <div className="flex items-start justify-between -mt-10">
             <div className="flex items-end gap-4">
-              <div className="size-20 rounded-2xl bg-primary border-4 border-surface shadow-soft flex items-center justify-center text-primary-foreground text-2xl font-bold">
+              <div className="size-20 rounded-2xl bg-primary border-4 border-background shadow-md flex items-center justify-center text-primary-foreground text-2xl font-bold">
                 {getInitials(profile)}
               </div>
               <div className="pb-1">
-                <h1 className="text-xl font-bold text-ink">
+                <h1 className="text-xl font-bold text-foreground">
                   {getFullName(profile)}
                 </h1>
-                <p className="text-sm text-ink-muted">
+                <p className="text-sm text-muted-foreground">
                   ID: {profile.schoolStudentId}
                 </p>
               </div>
@@ -130,7 +130,7 @@ export default function MyProfile() {
             </Badge>
           </div>
 
-          <p className="text-sm text-ink-muted mt-4">
+          <p className="text-sm text-muted-foreground mt-4">
             Account information is read-only. Contact your administrator if any
             detail needs correction.
           </p>
@@ -139,8 +139,8 @@ export default function MyProfile() {
         <div className="px-6 pb-6 pt-5 space-y-6">
           {/* Personal Information */}
           <section>
-            <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-ink-faint rounded-full" />
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
+              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
               Personal Information
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -158,38 +158,38 @@ export default function MyProfile() {
 
           {/* Contact & Identification */}
           <section>
-            <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-ink-faint rounded-full" />
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
+              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
               Contact &amp; Identification
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-lg bg-canvas-soft border border-hairline px-4 py-3">
-                <p className="text-[11px] font-medium tracking-wide text-ink-faint uppercase mb-1">
+              <div className="rounded-lg bg-muted border border-border px-4 py-3">
+                <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
                   Email Address
                 </p>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-ink flex items-center gap-1.5 truncate">
-                    <Mail size={14} className="text-ink-faint shrink-0" />
+                  <span className="text-sm font-medium text-foreground flex items-center gap-1.5 truncate">
+                    <Mail size={14} className="text-muted-foreground/60 shrink-0" />
                     {profile.email}
                   </span>
                   {profile.emailVerified !== false && (
-                    <Badge className="bg-sticker-green-tint text-sticker-green-ink hover:bg-sticker-green-tint border-sticker-green/30 shrink-0">
+                    <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30 shrink-0">
                       Verified
                     </Badge>
                   )}
                 </div>
               </div>
-              <div className="rounded-lg bg-canvas-soft border border-hairline px-4 py-3">
-                <p className="text-[11px] font-medium tracking-wide text-ink-faint uppercase mb-1">
+              <div className="rounded-lg bg-muted border border-border px-4 py-3">
+                <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
                   Student ID
                 </p>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-ink">
+                  <span className="text-sm font-medium text-foreground">
                     {profile.schoolStudentId}
                   </span>
                   <button
                     onClick={copyStudentId}
-                    className="text-ink-faint hover:text-ink-secondary transition-colors"
+                    className="text-muted-foreground/60 hover:text-foreground/70 transition-colors"
                     aria-label="Copy student ID"
                   >
                     <Copy size={14} />
@@ -203,8 +203,8 @@ export default function MyProfile() {
 
           {/* Academic Information */}
           <section>
-            <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-ink-faint rounded-full" />
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
+              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
               Academic Information
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -212,7 +212,7 @@ export default function MyProfile() {
                 label="Program"
                 value={
                   <span className="flex items-center gap-1.5">
-                    <GraduationCap size={14} className="text-ink-faint" />
+                    <GraduationCap size={14} className="text-muted-foreground/60" />
                     {profile.course}
                   </span>
                 }
@@ -221,7 +221,7 @@ export default function MyProfile() {
                 label="Year Level"
                 value={
                   <span className="flex items-center gap-1.5">
-                    <BookOpen size={14} className="text-ink-faint" />
+                    <BookOpen size={14} className="text-muted-foreground/60" />
                     {profile.yearLevel}
                   </span>
                 }
@@ -230,7 +230,7 @@ export default function MyProfile() {
                 label="Semester"
                 value={
                   <span className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-ink-faint" />
+                    <Calendar size={14} className="text-muted-foreground/60" />
                     {profile.semester || 'N/A'}
                   </span>
                 }
@@ -239,7 +239,7 @@ export default function MyProfile() {
                 label="School Year"
                 value={
                   <span className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-ink-faint" />
+                    <Calendar size={14} className="text-muted-foreground/60" />
                     {profile.schoolYear || 'N/A'}
                   </span>
                 }
@@ -251,18 +251,18 @@ export default function MyProfile() {
 
           {/* Account Security */}
           <section>
-            <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-ink-faint rounded-full" />
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
+              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
               Account Security
             </h4>
-            <div className="flex items-center justify-between rounded-lg border border-hairline px-4 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3">
               <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-canvas-soft flex items-center justify-center">
-                  <KeyRound size={16} className="text-ink-muted" />
+                <div className="size-9 rounded-full bg-muted flex items-center justify-center">
+                  <KeyRound size={16} className="text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-ink">Password</p>
-                  <p className="text-xs text-ink-muted">
+                  <p className="text-sm font-medium text-foreground">Password</p>
+                  <p className="text-xs text-muted-foreground">
                     Keep your account secure with a strong password.
                   </p>
                 </div>

@@ -57,12 +57,12 @@ function StateCard({
   return (
     <Card>
       <CardContent className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-canvas-soft text-ink-muted">
+        <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
           {icon}
         </div>
         <div className="space-y-1">
-          <p className="text-base font-semibold text-ink">{title}</p>
-          <p className="text-sm text-ink-muted">{description}</p>
+          <p className="text-base font-semibold text-foreground">{title}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
       </CardContent>
     </Card>
@@ -76,7 +76,7 @@ function TableSkeleton() {
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
-            className="flex items-center gap-4 border-b border-hairline px-6 py-4 last:border-0"
+            className="flex items-center gap-4 border-b border-border px-6 py-4 last:border-0"
           >
             <Skeleton className="size-9 shrink-0 rounded-full" />
             <Skeleton className="h-4 flex-1" />
@@ -186,8 +186,8 @@ export default function UserManagement() {
       <div className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="type-heading-2 text-ink">Users</h1>
-            <p className="text-sm text-ink-muted">
+            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Users</h1>
+            <p className="text-sm text-muted-foreground">
               Browse accounts and change the single role assigned to each one.
             </p>
           </div>
@@ -199,7 +199,7 @@ export default function UserManagement() {
               </Button>
             )}
             <div className="relative sm:w-72">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/60" />
               <Input
                 type="search"
                 value={query}
@@ -235,13 +235,13 @@ export default function UserManagement() {
         <Card>
           <CardContent className="p-0">
             {isReloading && (
-              <div className="flex items-center gap-2 border-b border-hairline px-6 py-2 text-xs text-ink-muted">
+              <div className="flex items-center gap-2 border-b border-border px-6 py-2 text-xs text-muted-foreground">
                 <Loader2 className="size-3 animate-spin" /> Refreshing…
               </div>
             )}
             <Table>
               <TableHeader>
-                <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
+                <TableRow className="bg-muted hover:bg-muted">
                   <TableHead className="pl-6 w-12">#</TableHead>
                   <TableHead>User</TableHead>
                   <TableHead>Email</TableHead>
@@ -256,22 +256,22 @@ export default function UserManagement() {
                   const isPending = pendingUserId === user.id;
                   return (
                     <TableRow key={user.id}>
-                      <TableCell className="pl-6 text-ink-faint text-xs">
+                      <TableCell className="pl-6 text-muted-foreground/60 text-xs">
                         {index + 1}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar>
-                            <AvatarFallback className="bg-canvas-soft text-ink-muted">
+                            <AvatarFallback className="bg-muted text-muted-foreground">
                               {initialsOf(user)}
                             </AvatarFallback>
                           </Avatar>
-                          <span className="font-medium text-ink whitespace-nowrap">
+                          <span className="font-medium text-foreground whitespace-nowrap">
                             {displayName(user)}
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-ink-secondary">
+                      <TableCell className="text-foreground/70">
                         {user.email ?? '—'}
                       </TableCell>
                       <TableCell>
@@ -285,7 +285,7 @@ export default function UserManagement() {
                         {user.role ? (
                           <Badge variant="outline">{user.role}</Badge>
                         ) : (
-                          <span className="text-ink-faint text-sm">None</span>
+                          <span className="text-muted-foreground/60 text-sm">None</span>
                         )}
                       </TableCell>
                       <TableCell className="pr-6 text-right">
@@ -334,7 +334,7 @@ export default function UserManagement() {
       )}
 
       {!isLoading && !error && filtered.length > 0 && (
-        <div className="px-2 py-3 text-xs text-ink-faint text-right">
+        <div className="px-2 py-3 text-xs text-muted-foreground/60 text-right">
           Showing {filtered.length} of {users.length} user
           {users.length !== 1 ? 's' : ''}
         </div>

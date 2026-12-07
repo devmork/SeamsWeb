@@ -38,7 +38,7 @@ function TableSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="flex items-center gap-4 border-b border-hairline px-6 py-4 last:border-0"
+            className="flex items-center gap-4 border-b border-border px-6 py-4 last:border-0"
           >
             <Skeleton className="h-4 flex-1" />
             <Skeleton className="h-4 w-40" />
@@ -112,8 +112,8 @@ export default function SchoolManagement() {
       <div className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="type-heading-2 text-ink">Schools</h1>
-            <p className="text-sm text-ink-muted">
+            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Schools</h1>
+            <p className="text-sm text-muted-foreground">
               Register schools, track their subscriptions, and control access.
             </p>
           </div>
@@ -129,18 +129,18 @@ export default function SchoolManagement() {
       ) : error ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <Building2 className="size-5 text-ink-muted" />
-            <p className="text-sm text-ink-muted">{error}</p>
+            <Building2 className="size-5 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">{error}</p>
           </CardContent>
         </Card>
       ) : schools.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-canvas-soft text-ink-muted">
+            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Building2 className="size-5" />
             </div>
-            <p className="text-base font-semibold text-ink">No schools yet</p>
-            <p className="text-sm text-ink-muted">
+            <p className="text-base font-semibold text-foreground">No schools yet</p>
+            <p className="text-sm text-muted-foreground">
               Register the first school to start onboarding.
             </p>
           </CardContent>
@@ -150,7 +150,7 @@ export default function SchoolManagement() {
           <CardContent className="p-0">
             <Table>
               <TableHeader>
-                <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
+                <TableRow className="bg-muted hover:bg-muted">
                   <TableHead className="pl-6">School</TableHead>
                   <TableHead>Admin</TableHead>
                   <TableHead>Email domains</TableHead>
@@ -164,16 +164,16 @@ export default function SchoolManagement() {
                   const isPending = pendingId === school.schoolId;
                   return (
                     <TableRow key={school.schoolId}>
-                      <TableCell className="pl-6 font-medium text-ink whitespace-nowrap">
+                      <TableCell className="pl-6 font-medium text-foreground whitespace-nowrap">
                         {school.name}
                       </TableCell>
-                      <TableCell className="text-ink-secondary text-xs">
+                      <TableCell className="text-foreground/70 text-xs">
                         {school.adminEmail ?? '—'}
                       </TableCell>
-                      <TableCell className="text-ink-secondary text-xs">
+                      <TableCell className="text-foreground/70 text-xs">
                         {school.emailDomains.join(', ') || '—'}
                       </TableCell>
-                      <TableCell className="text-xs text-ink-muted whitespace-nowrap">
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                         {schoolAccessLabel(school)}
                       </TableCell>
                       <TableCell>

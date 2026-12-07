@@ -61,8 +61,8 @@ function ProgressBar({ current }: { current: number }) {
             i < current
               ? 'bg-primary'
               : i === current
-                ? 'bg-ink'
-                : 'bg-canvas-soft'
+                ? 'bg-foreground'
+                : 'bg-muted'
           }`}
         />
       ))}
@@ -119,7 +119,7 @@ function PersonalInfoStep({
   return (
     <FieldGroup>
       <div className="mb-4">
-        <h1 className="type-heading-2">Create an account</h1>
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">Create an account</h1>
         <p className="text-sm text-muted-foreground">
           Fill out the fields to get started.
         </p>
@@ -276,7 +276,7 @@ function SchoolInfoStep({
   return (
     <FieldGroup>
       <div className="mb-4">
-        <h1 className="type-heading-2">Create an account</h1>
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">Create an account</h1>
         <p className="text-sm text-muted-foreground">
           Fill out the fields to get started.
         </p>
@@ -465,7 +465,7 @@ function ReviewStep({
   return (
     <FieldGroup>
       <div className="mb-4">
-        <h1 className="type-heading-2">Create an account</h1>
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">Create an account</h1>
         <p className="text-sm text-muted-foreground">
           Fill out the fields to get started.
         </p>
@@ -700,7 +700,7 @@ export default function SignupForm() {
 
           {/* Centered title + description */}
           <div className="flex flex-col items-center gap-2 px-4 pt-4 text-center">
-            <AlertDialogTitle className="type-heading-2">
+            <AlertDialogTitle className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">
               {alert?.title ?? 'Oops!'}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground">

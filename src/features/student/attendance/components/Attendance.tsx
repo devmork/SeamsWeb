@@ -11,6 +11,7 @@ import {
   Layers,
   Loader2,
   RefreshCw,
+  Timer,
   XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -51,20 +52,29 @@ function sessionVisual(status: AttendanceMarkStatus) {
     case AttendanceMarkStatus.Present:
       return {
         icon: CheckCircle2,
-        iconWrap: 'bg-sticker-green-tint',
-        iconColor: 'text-sticker-green-ink',
+        iconWrap: 'bg-emerald-50',
+        iconColor: 'text-emerald-700',
         badge:
-          'bg-sticker-green-tint text-sticker-green-ink hover:bg-sticker-green-tint border-sticker-green/30',
+          'bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30',
         label: 'Present',
       };
     case AttendanceMarkStatus.Upcoming:
       return {
         icon: Clock,
-        iconWrap: 'bg-sticker-orange-tint',
-        iconColor: 'text-sticker-orange-ink',
+        iconWrap: 'bg-orange-50',
+        iconColor: 'text-orange-700',
         badge:
-          'bg-sticker-orange-tint text-sticker-orange-ink hover:bg-sticker-orange-tint border-sticker-orange/30',
+          'bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30',
         label: 'Upcoming',
+      };
+    case AttendanceMarkStatus.Ongoing:
+      return {
+        icon: Timer,
+        iconWrap: 'bg-sky-50',
+        iconColor: 'text-sky-700',
+        badge:
+          'bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30',
+        label: 'Ongoing',
       };
     default:
       return {
@@ -121,14 +131,14 @@ export default function Attendance() {
   return (
     <div className="flex-1 min-w-0">
       {/* Page header */}
-      <div className="mb-6 flex items-center justify-between rounded-xl bg-surface px-5 py-4 shadow-soft ring-1 ring-hairline">
+      <div className="mb-6 flex items-center justify-between rounded-xl bg-popover px-5 py-4 shadow-md ring-1 ring-border">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-primary-soft">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
             <CalendarDays size={20} className="text-primary" />
           </div>
           <div>
-            <h1 className="type-title text-ink">My Attendance</h1>
-            <p className="text-sm text-ink-muted">Events &amp; session marks</p>
+            <h1 className="text-lg font-semibold leading-[1.4] text-foreground">My Attendance</h1>
+            <p className="text-sm text-muted-foreground">Events &amp; session marks</p>
           </div>
         </div>
         <Button variant="outline" onClick={loadHistory} disabled={isLoading}>
@@ -139,8 +149,8 @@ export default function Attendance() {
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-24">
-          <Loader2 size={28} className="text-ink-faint animate-spin mb-3" />
-          <p className="text-sm text-ink-muted">
+          <Loader2 size={28} className="text-muted-foreground/60 animate-spin mb-3" />
+          <p className="text-sm text-muted-foreground">
             Loading your attendance history…
           </p>
         </div>
@@ -155,16 +165,16 @@ export default function Attendance() {
         <>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
-              <h3 className="text-xs font-semibold text-ink-muted uppercase tracking-wide flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
                 <CalendarCheck size={14} className="text-primary" />
                 My Events &amp; Attendance
               </h3>
-              <p className="text-sm text-ink-muted mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Expand an event to view every session and your mark.
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <Badge className="bg-sticker-green-tint text-sticker-green-ink hover:bg-sticker-green-tint border-sticker-green/30">
+              <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30">
                 {totals.present} present
               </Badge>
               <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30">
@@ -175,13 +185,13 @@ export default function Attendance() {
 
           {groups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
-              <div className="w-16 h-16 rounded-full bg-primary-soft flex items-center justify-center mb-4">
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <FolderOpen size={28} className="text-primary" />
               </div>
-              <h3 className="text-lg font-semibold text-ink mb-1">
+              <h3 className="text-lg font-semibold text-foreground mb-1">
                 No events yet
               </h3>
-              <p className="text-sm text-ink-muted max-w-sm">
+              <p className="text-sm text-muted-foreground max-w-sm">
                 Once an event with an attendance session is created, it will
                 show up here.
               </p>
@@ -202,26 +212,30 @@ export default function Attendance() {
                   group.sessions,
                   AttendanceMarkStatus.Upcoming,
                 );
+                const ongoing = countByStatus(
+                  group.sessions,
+                  AttendanceMarkStatus.Ongoing,
+                );
 
                 return (
                   <Card
                     key={group.eventId}
-                    className="overflow-hidden border border-hairline shadow-sm"
+                    className="overflow-hidden border border-border shadow-sm"
                   >
                     <CardContent className="p-0">
                       <button
-                        className="w-full flex items-center gap-3 px-4 py-4 hover:bg-canvas-soft transition-colors text-left"
+                        className="w-full flex items-center gap-3 px-4 py-4 hover:bg-muted transition-colors text-left"
                         onClick={() => toggleExpand(group.eventId)}
                       >
-                        <div className="w-9 h-9 rounded-lg bg-primary-soft flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
                           <FolderOpen size={18} className="text-primary" />
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-ink truncate">
+                          <p className="font-semibold text-foreground truncate">
                             {group.eventTitle}
                           </p>
-                          <div className="flex items-center gap-3 mt-0.5 text-xs text-ink-muted">
+                          <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <CalendarDays size={11} />
                               {formatDate(group.date)}
@@ -242,7 +256,7 @@ export default function Attendance() {
 
                         <div className="flex items-center gap-2 shrink-0">
                           {present > 0 && (
-                            <Badge className="bg-sticker-green-tint text-sticker-green-ink hover:bg-sticker-green-tint border-sticker-green/30">
+                            <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30">
                               {present} present
                             </Badge>
                           )}
@@ -252,22 +266,27 @@ export default function Attendance() {
                             </Badge>
                           )}
                           {upcoming > 0 && (
-                            <Badge className="bg-sticker-orange-tint text-sticker-orange-ink hover:bg-sticker-orange-tint border-sticker-orange/30">
+                            <Badge className="bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30">
                               {upcoming} upcoming
                             </Badge>
                           )}
+                          {ongoing > 0 && (
+                            <Badge className="bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30">
+                              {ongoing} ongoing
+                            </Badge>
+                          )}
                           {isExpanded ? (
-                            <ChevronUp size={16} className="text-ink-faint" />
+                            <ChevronUp size={16} className="text-muted-foreground/60" />
                           ) : (
-                            <ChevronDown size={16} className="text-ink-faint" />
+                            <ChevronDown size={16} className="text-muted-foreground/60" />
                           )}
                         </div>
                       </button>
 
                       {isExpanded && (
-                        <div className="border-t border-hairline bg-canvas-soft/50 px-4 py-3 flex flex-col gap-2">
+                        <div className="border-t border-border bg-muted/50 px-4 py-3 flex flex-col gap-2">
                           {group.sessions.length === 0 ? (
-                            <div className="text-center py-4 text-sm text-ink-faint">
+                            <div className="text-center py-4 text-sm text-muted-foreground/60">
                               No attendance sessions scheduled yet.
                             </div>
                           ) : (
@@ -277,7 +296,7 @@ export default function Attendance() {
                               return (
                                 <div
                                   key={session.recordId}
-                                  className="bg-surface border border-hairline rounded-lg px-4 py-3 flex items-center gap-3"
+                                  className="bg-popover border border-border rounded-lg px-4 py-3 flex items-center gap-3"
                                 >
                                   <div
                                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${visual.iconWrap}`}
@@ -289,10 +308,10 @@ export default function Attendance() {
                                   </div>
 
                                   <div className="flex-1 min-w-0">
-                                    <p className="font-medium text-sm text-ink truncate">
+                                    <p className="font-medium text-sm text-foreground truncate">
                                       {session.session}
                                     </p>
-                                    <span className="text-xs text-ink-faint flex items-center gap-1 mt-0.5">
+                                    <span className="text-xs text-muted-foreground/60 flex items-center gap-1 mt-0.5">
                                       <Clock size={11} />
                                       {formatTime(session.startTime)} –{' '}
                                       {formatTime(session.endTime)}

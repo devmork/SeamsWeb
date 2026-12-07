@@ -57,8 +57,8 @@ export default function OfficerManagement() {
       <div className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="type-heading-2 text-ink">Officers</h1>
-            <p className="text-sm text-ink-muted">
+            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Officers</h1>
+            <p className="text-sm text-muted-foreground">
               Officers display the QR codes for your sessions and watch the live
               scan feed.
             </p>
@@ -81,18 +81,18 @@ export default function OfficerManagement() {
       ) : error ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <ShieldCheck className="size-5 text-ink-muted" />
-            <p className="text-sm text-ink-muted">{error}</p>
+            <ShieldCheck className="size-5 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">{error}</p>
           </CardContent>
         </Card>
       ) : officers.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-canvas-soft text-ink-muted">
+            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <ShieldCheck className="size-5" />
             </div>
-            <p className="text-base font-semibold text-ink">No officers yet</p>
-            <p className="text-sm text-ink-muted">
+            <p className="text-base font-semibold text-foreground">No officers yet</p>
+            <p className="text-sm text-muted-foreground">
               Add an officer so someone can display the session QR.
             </p>
           </CardContent>
@@ -102,7 +102,7 @@ export default function OfficerManagement() {
           <CardContent className="p-0">
             <Table>
               <TableHeader>
-                <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
+                <TableRow className="bg-muted hover:bg-muted">
                   <TableHead className="pl-6">Officer</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Student ID</TableHead>
@@ -115,19 +115,19 @@ export default function OfficerManagement() {
                     <TableCell className="pl-6">
                       <div className="flex items-center gap-3">
                         <Avatar>
-                          <AvatarFallback className="bg-canvas-soft text-ink-muted">
+                          <AvatarFallback className="bg-muted text-muted-foreground">
                             {officerInitials(officer)}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="font-medium text-ink whitespace-nowrap">
+                        <span className="font-medium text-foreground whitespace-nowrap">
                           {officerName(officer)}
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-ink-secondary text-xs">
+                    <TableCell className="text-foreground/70 text-xs">
                       {officer.email ?? '—'}
                     </TableCell>
-                    <TableCell className="text-ink-secondary text-xs">
+                    <TableCell className="text-foreground/70 text-xs">
                       {officer.schoolStudentId || '—'}
                     </TableCell>
                     <TableCell className="pr-6 text-right">

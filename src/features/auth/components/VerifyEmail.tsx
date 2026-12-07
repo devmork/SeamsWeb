@@ -193,7 +193,7 @@ export default function VerifyEmail() {
 
           {/* Centered title + description */}
           <div className="flex flex-col items-center gap-2 px-4 pt-4 text-center">
-            <AlertDialogTitle className="type-heading-2">
+            <AlertDialogTitle className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">
               {dialog?.title ?? ''}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground">

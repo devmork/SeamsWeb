@@ -67,8 +67,8 @@ export default function DepartmentManagement() {
       <div className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="type-heading-2 text-ink">Departments</h1>
-            <p className="text-sm text-ink-muted">
+            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Departments</h1>
+            <p className="text-sm text-muted-foreground">
               Each department is run by one admin and stages its own events.
             </p>
           </div>
@@ -90,18 +90,18 @@ export default function DepartmentManagement() {
       ) : error ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <Building2 className="size-5 text-ink-muted" />
-            <p className="text-sm text-ink-muted">{error}</p>
+            <Building2 className="size-5 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">{error}</p>
           </CardContent>
         </Card>
       ) : departments.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-canvas-soft text-ink-muted">
+            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Building2 className="size-5" />
             </div>
-            <p className="text-base font-semibold text-ink">No departments yet</p>
-            <p className="text-sm text-ink-muted">
+            <p className="text-base font-semibold text-foreground">No departments yet</p>
+            <p className="text-sm text-muted-foreground">
               Create the first department to start staffing events.
             </p>
           </CardContent>
@@ -111,7 +111,7 @@ export default function DepartmentManagement() {
           <CardContent className="p-0">
             <Table>
               <TableHeader>
-                <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
+                <TableRow className="bg-muted hover:bg-muted">
                   <TableHead className="pl-6">Department</TableHead>
                   <TableHead>Admin</TableHead>
                   <TableHead>Officers</TableHead>
@@ -124,20 +124,20 @@ export default function DepartmentManagement() {
                 {departments.map((department) => (
                   <TableRow key={department.departmentId}>
                     <TableCell className="pl-6">
-                      <div className="font-medium text-ink">{department.name}</div>
+                      <div className="font-medium text-foreground">{department.name}</div>
                       {department.description && (
-                        <div className="text-xs text-ink-muted">
+                        <div className="text-xs text-muted-foreground">
                           {department.description}
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="text-ink-secondary text-xs">
+                    <TableCell className="text-foreground/70 text-xs">
                       {department.adminEmail ?? '—'}
                     </TableCell>
-                    <TableCell className="tabular-nums text-ink-secondary">
+                    <TableCell className="tabular-nums text-foreground/70">
                       {department.officerCount}
                     </TableCell>
-                    <TableCell className="tabular-nums text-ink-secondary">
+                    <TableCell className="tabular-nums text-foreground/70">
                       {department.eventCount}
                     </TableCell>
                     <TableCell>

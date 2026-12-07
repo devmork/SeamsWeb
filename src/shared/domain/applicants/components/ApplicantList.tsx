@@ -263,7 +263,7 @@ export default function ApplicantList() {
             <div className="relative w-full sm:w-72">
               <Search
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60"
               />
               <Input
                 placeholder="Search by name, ID, program..."
@@ -327,7 +327,7 @@ export default function ApplicantList() {
 
         {/* Bulk action bar */}
         {selectedCount > 0 && !isLoading && !error && (
-          <div className="flex items-center justify-between gap-3 px-6 py-3 bg-primary-soft border-b border-primary/40">
+          <div className="flex items-center justify-between gap-3 px-6 py-3 bg-muted border-b border-primary/40">
             <div className="flex items-center gap-3 text-sm">
               <span className="font-medium text-primary">
                 {selectedCount} selected
@@ -336,7 +336,7 @@ export default function ApplicantList() {
                 type="button"
                 onClick={clearSelection}
                 disabled={isBulkProcessing}
-                className="text-xs text-ink-muted hover:text-ink-secondary underline underline-offset-2 disabled:opacity-50"
+                className="text-xs text-muted-foreground hover:text-foreground/70 underline underline-offset-2 disabled:opacity-50"
               >
                 Clear
               </button>
@@ -360,7 +360,7 @@ export default function ApplicantList() {
                 size="sm"
                 disabled={isBulkProcessing}
                 onClick={handleBulkApprove}
-                className="h-8 px-3 bg-primary hover:bg-primary-active text-primary-foreground flex items-center gap-1.5"
+                className="h-8 px-3 bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-1.5"
               >
                 {bulkAction === 'approve' ? (
                   <Loader2 size={13} className="animate-spin" />
@@ -376,8 +376,8 @@ export default function ApplicantList() {
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <Loader2 size={28} className="text-ink-faint animate-spin mb-3" />
-              <p className="text-sm text-ink-muted">Loading applications…</p>
+              <Loader2 size={28} className="text-muted-foreground/60 animate-spin mb-3" />
+              <p className="text-sm text-muted-foreground">Loading applications…</p>
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
@@ -388,27 +388,27 @@ export default function ApplicantList() {
             </div>
           ) : students.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <div className="w-16 h-16 rounded-full bg-canvas-soft flex items-center justify-center mb-4">
-                <Check size={30} className="text-ink-muted" />
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+                <Check size={30} className="text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-ink mb-1">
+              <h3 className="text-lg font-semibold text-foreground mb-1">
                 All caught up!
               </h3>
-              <p className="text-sm text-ink-muted max-w-sm">
+              <p className="text-sm text-muted-foreground max-w-sm">
                 There are no student applications to review at this time.
               </p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <Search size={36} className="text-ink-faint mb-3" />
-              <p className="text-ink-muted">
+              <Search size={36} className="text-muted-foreground/60 mb-3" />
+              <p className="text-muted-foreground">
                 No applications match your search.
               </p>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
+                <TableRow className="bg-muted hover:bg-muted">
                   <TableHead className="pl-6 w-12">
                     <Checkbox
                       checked={allVisibleSelected}
@@ -451,14 +451,14 @@ export default function ApplicantList() {
                       </TableCell>
 
                       {/* Row # */}
-                      <TableCell className="text-ink-faint text-xs">
+                      <TableCell className="text-muted-foreground/60 text-xs">
                         {index + 1}
                       </TableCell>
 
                       {/* Student Name */}
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <span className="font-medium text-ink whitespace-nowrap">
+                          <span className="font-medium text-foreground whitespace-nowrap">
                             {getFullName(student)}
                           </span>
                         </div>
@@ -466,13 +466,13 @@ export default function ApplicantList() {
 
                       {/* Student ID */}
                       <TableCell>
-                        <span className="font-mono text-sm text-ink-secondary bg-canvas-soft px-2 py-0.5 rounded">
+                        <span className="font-mono text-sm text-foreground/70 bg-muted px-2 py-0.5 rounded">
                           {student.schoolStudentId}
                         </span>
                       </TableCell>
 
                       {/* Program */}
-                      <TableCell className="text-ink-secondary max-w-45">
+                      <TableCell className="text-foreground/70 max-w-45">
                         <span className="truncate block">{student.course}</span>
                       </TableCell>
 
@@ -487,7 +487,7 @@ export default function ApplicantList() {
                       </TableCell>
 
                       {/* Email */}
-                      <TableCell className="text-ink-muted text-xs max-w-45">
+                      <TableCell className="text-muted-foreground text-xs max-w-45">
                         <span className="truncate block">{student.email}</span>
                       </TableCell>
 
@@ -537,7 +537,7 @@ export default function ApplicantList() {
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-ink-faint text-sm font-medium">
+                          <span className="text-muted-foreground/60 text-sm font-medium">
                             —
                           </span>
                         )}
@@ -551,7 +551,7 @@ export default function ApplicantList() {
 
           {/* Footer count */}
           {!isLoading && !error && filtered.length > 0 && (
-            <div className="px-6 py-3 border-t border-hairline text-xs text-ink-faint text-right">
+            <div className="px-6 py-3 border-t border-border text-xs text-muted-foreground/60 text-right">
               Showing {filtered.length} of {students.length} {statusLabel}
               {students.length !== 1 ? 's' : ''}
             </div>

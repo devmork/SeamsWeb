@@ -108,13 +108,13 @@ export default function StudentList() {
   return (
     <div className="flex-1 min-w-0">
       {/* Table Card */}
-      <Card className="border border-hairline">
+      <Card className="border border-border">
         <CardHeader className="pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="relative w-full sm:w-72">
               <Search
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60"
               />
               <Input
                 placeholder="Search by name, ID, program..."
@@ -176,8 +176,8 @@ export default function StudentList() {
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <Loader2 size={28} className="text-ink-faint animate-spin mb-3" />
-              <p className="text-sm text-ink-muted">Loading students…</p>
+              <Loader2 size={28} className="text-muted-foreground/60 animate-spin mb-3" />
+              <p className="text-sm text-muted-foreground">Loading students…</p>
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
@@ -188,26 +188,26 @@ export default function StudentList() {
             </div>
           ) : students.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <div className="w-16 h-16 rounded-full bg-primary-soft flex items-center justify-center mb-4">
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <Users size={30} className="text-primary" />
               </div>
-              <h3 className="text-lg font-semibold text-ink mb-1">
+              <h3 className="text-lg font-semibold text-foreground mb-1">
                 No Students Found
               </h3>
-              <p className="text-sm text-ink-muted max-w-sm">
+              <p className="text-sm text-muted-foreground max-w-sm">
                 There are no approved students in the system yet. Students will
                 appear here once they complete registration.
               </p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <Search size={36} className="text-ink-faint mb-3" />
-              <p className="text-ink-muted">No students match your search.</p>
+              <Search size={36} className="text-muted-foreground/60 mb-3" />
+              <p className="text-muted-foreground">No students match your search.</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow className="bg-canvas-soft hover:bg-canvas-soft">
+                <TableRow className="bg-muted hover:bg-muted">
                   <TableHead className="pl-6 w-12">#</TableHead>
                   <TableHead>Student</TableHead>
                   <TableHead>Student ID</TableHead>
@@ -222,7 +222,7 @@ export default function StudentList() {
                 {filtered.map((student, index) => (
                   <TableRow key={student.studentId} className="group">
                     {/* Row # */}
-                    <TableCell className="pl-6 text-ink-faint text-xs">
+                    <TableCell className="pl-6 text-muted-foreground/60 text-xs">
                       {index + 1}
                     </TableCell>
 
@@ -230,11 +230,11 @@ export default function StudentList() {
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Avatar>
-                          <AvatarFallback className="bg-canvas-soft text-ink-muted">
+                          <AvatarFallback className="bg-muted text-muted-foreground">
                             {getInitials(student)}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="font-medium text-ink whitespace-nowrap">
+                        <span className="font-medium text-foreground whitespace-nowrap">
                           {getFullName(student)}
                         </span>
                       </div>
@@ -242,13 +242,13 @@ export default function StudentList() {
 
                     {/* Student ID */}
                     <TableCell>
-                      <span className="font-mono text-sm text-ink-secondary bg-canvas-soft px-2 py-0.5 rounded">
+                      <span className="font-mono text-sm text-foreground/70 bg-muted px-2 py-0.5 rounded">
                         {student.schoolStudentId}
                       </span>
                     </TableCell>
 
                     {/* Program */}
-                    <TableCell className="text-ink-secondary max-w-45">
+                    <TableCell className="text-foreground/70 max-w-45">
                       <span className="truncate block">{student.course}</span>
                     </TableCell>
 
@@ -262,7 +262,7 @@ export default function StudentList() {
                       </Badge>
                     </TableCell>
 
-                    <TableCell className="text-ink-secondary max-w-45">
+                    <TableCell className="text-foreground/70 max-w-45">
                       <span className="truncate block">{student.email}</span>
                     </TableCell>
 
@@ -271,7 +271,7 @@ export default function StudentList() {
                       <Badge
                         className={
                           student.status === 1
-                            ? 'bg-sticker-green-tint text-sticker-green-ink hover:bg-sticker-green-tint border-sticker-green/30'
+                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30'
                             : 'bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30'
                         }
                       >
@@ -289,7 +289,7 @@ export default function StudentList() {
                           onClick={() =>
                             setDetailDialog({ open: true, student })
                           }
-                          className="h-8 px-3 border-primary/30 text-primary hover:bg-primary-soft hover:border-primary hover:text-primary-active flex items-center gap-1.5"
+                          className="h-8 px-3 border-primary/30 text-primary hover:bg-muted hover:border-primary hover:text-foreground flex items-center gap-1.5"
                         >
                           <Eye size={13} />
                           View
@@ -301,7 +301,7 @@ export default function StudentList() {
                             onClick={() =>
                               setDeactivateDialog({ open: true, student })
                             }
-                            className="h-8 px-3 border-sticker-orange/30 text-sticker-orange-ink hover:bg-sticker-orange-tint hover:border-sticker-orange hover:text-sticker-orange-ink flex items-center gap-1.5"
+                            className="h-8 px-3 border-orange-500/30 text-orange-700 hover:bg-orange-50 hover:border-orange-500 hover:text-orange-700 flex items-center gap-1.5"
                           >
                             <Ban size={13} />
                             Deactivate
@@ -317,7 +317,7 @@ export default function StudentList() {
 
           {/* Footer count */}
           {!isLoading && !error && filtered.length > 0 && (
-            <div className="px-6 py-3 border-t border-hairline text-xs text-ink-faint text-right">
+            <div className="px-6 py-3 border-t border-border text-xs text-muted-foreground/60 text-right">
               Showing {filtered.length} of {students.length} student
               {students.length !== 1 ? 's' : ''}
             </div>
