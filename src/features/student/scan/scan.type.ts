@@ -14,6 +14,18 @@ export interface ScanResult {
   timestamp: string;
 }
 
+/**
+ * Event and session labels for a successful scan, matched out of the student
+ * attendance history by `attendanceId`. Best-effort: a scan can succeed
+ * without them.
+ */
+export interface ScanSessionDetails {
+  eventTitle: string;
+  session: string;
+  startTime: string;
+  endTime: string;
+}
+
 /** Camera lifecycle phases shown by the scanner surface. */
 export type CameraPhase =
   | 'starting'
@@ -26,9 +38,17 @@ export type CameraPhase =
   | 'error';
 
 /**
- * Scan flow phases. #88 extends this union with submitting/success and #89
- * with the refusal state; #87 only reaches `detected`.
+ * Scan flow phases.
+ *
+ * `refused` is the seam for #89: this ticket only renders a minimal generic
+ * retry placeholder and leaves the API refusal copy/parsing to that ticket.
  */
 export type ScanPhase =
   | { status: 'idle' }
-  | { status: 'detected'; token: string };
+  | { status: 'submitting' }
+  | {
+      status: 'success';
+      result: ScanResult;
+      details: ScanSessionDetails | null;
+    }
+  | { status: 'refused' };

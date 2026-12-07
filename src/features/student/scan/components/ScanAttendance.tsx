@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Camera,
   CameraOff,
+  Check,
   CircleAlert,
   CircleCheck,
+  Clock,
   Hand,
   LoaderCircle,
   LockKeyhole,
@@ -21,6 +23,7 @@ import {
   type IScannerHandle,
   type ScannerErrorKind,
 } from '@yudiel/react-qr-scanner';
+import { Link } from '@tanstack/react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +33,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import type { CameraPhase, ScanPhase } from '../scan.type';
+import { attendanceService } from '@/features/student/attendance';
+import type { CameraPhase, ScanPhase, ScanSessionDetails } from '../scan.type';
+import scanService from '../services/ScanService';
 
 type CameraErrorPhase = Exclude<CameraPhase, 'starting' | 'running'>;
 
@@ -40,6 +45,14 @@ interface CameraErrorContent {
   description: string;
   canRetry: boolean;
 }
+
+/** How often to look for the live camera stream while starting. */
+const CAMERA_POLL_MS = 100;
+/**
+ * Give slow devices and permission prompts a fair chance before falling back
+ * to the retryable `error` state. The overlay must never hang forever.
+ */
+const CAMERA_START_BUDGET_MS = 10_000;
 
 const CAMERA_ERROR_CONTENT: Record<CameraErrorPhase, CameraErrorContent> = {
   'permission-denied': {
@@ -117,21 +130,104 @@ const SCAN_STEPS = [
   },
 ];
 
+function parseDate(value: string): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatClockTime(value: string): string {
+  const date = parseDate(value);
+  if (!date) return value;
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+/** Time of the record, with the date prefixed when it is not today. */
+function formatRecordTime(timestamp: string): string {
+  const date = parseDate(timestamp);
+  if (!date) return timestamp;
+
+  const time = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const now = new Date();
+  const isToday =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  if (isToday) return time;
+
+  const day = date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return `${day}, ${time}`;
+}
+
+/**
+ * Best-effort event/session labels for a successful scan. The scan response
+ * only carries the Attendance id, so look it up in the student history and
+ * degrade quietly when it is missing.
+ */
+async function resolveScanDetails(
+  attendanceId: number,
+): Promise<ScanSessionDetails | null> {
+  try {
+    const groups = await attendanceService.getMyAttendanceHistory();
+    for (const group of groups) {
+      const session = group.sessions.find(
+        (entry) => entry.attendanceId === attendanceId,
+      );
+      if (session) {
+        return {
+          eventTitle: group.eventTitle,
+          session: session.session,
+          startTime: session.startTime,
+          endTime: session.endTime,
+        };
+      }
+    }
+  } catch {
+    // Never let the history lookup turn a successful scan into an error.
+  }
+  return null;
+}
+
 function CameraStatusPill({
   phase,
-  paused,
+  scanPhase,
 }: {
   phase: CameraPhase;
-  paused: boolean;
+  scanPhase: ScanPhase;
 }) {
-  if (paused) {
+  if (scanPhase.status === 'submitting') {
     return (
-      <Badge variant="secondary" className="gap-1.5" role="status">
-        <span
-          aria-hidden="true"
-          className="size-1.5 rounded-full bg-muted-foreground"
-        />
-        Scan paused
+      <Badge variant="outline" className="gap-1.5" role="status">
+        <LoaderCircle aria-hidden="true" className="animate-spin" />
+        Checking…
+      </Badge>
+    );
+  }
+
+  if (scanPhase.status === 'success') {
+    return (
+      <Badge variant="success" className="gap-1.5" role="status">
+        <Check aria-hidden="true" />
+        Recorded
+      </Badge>
+    );
+  }
+
+  if (scanPhase.status === 'refused') {
+    return (
+      <Badge variant="outline" className="gap-1.5" role="status">
+        <CircleAlert aria-hidden="true" />
+        Not recorded
       </Badge>
     );
   }
@@ -175,6 +271,9 @@ export default function ScanAttendance() {
 
   const scannerRef = useRef<IScannerHandle>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  // Synchronous guard: the first frame wins before the next render lands, so
+  // a burst of decoded frames can never start a second request.
+  const submittingRef = useRef(false);
 
   const stopStream = useCallback(() => {
     const stream =
@@ -191,6 +290,7 @@ export default function ScanAttendance() {
 
   const startCamera = useCallback(() => {
     stopStream();
+    submittingRef.current = false;
     setScanPhase({ status: 'idle' });
     setCameraPhase('starting');
     setCameraActive(true);
@@ -209,12 +309,13 @@ export default function ScanAttendance() {
   );
 
   // The library has no "camera started" callback, so poll for the live stream
-  // and move from `starting` to `running` once it exists. Stops on its own
-  // when the camera errors, unmounts, or starts.
+  // and move from `starting` to `running` once it exists. If the budget runs
+  // out (slow device or an unanswered permission prompt), fall through to the
+  // retryable error state instead of showing the starting overlay forever.
   useEffect(() => {
     if (!cameraActive) return;
     let cancelled = false;
-    let attempts = 0;
+    let elapsed = 0;
 
     const interval = window.setInterval(() => {
       if (cancelled) return;
@@ -225,31 +326,73 @@ export default function ScanAttendance() {
         window.clearInterval(interval);
         return;
       }
-      attempts += 1;
-      if (attempts >= 50) window.clearInterval(interval);
-    }, 100);
+      elapsed += CAMERA_POLL_MS;
+      if (elapsed >= CAMERA_START_BUDGET_MS) {
+        window.clearInterval(interval);
+        stopStream();
+        setCameraActive(false);
+        setCameraPhase((phase) => (phase === 'starting' ? 'error' : phase));
+      }
+    }, CAMERA_POLL_MS);
 
     return () => {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [cameraActive, cameraKey]);
+  }, [cameraActive, cameraKey, stopStream]);
+
+  const resetToIdle = useCallback(() => {
+    // Releasing the guard here is what allows the next Session to be scanned;
+    // the Scanner itself stays mounted and simply resumes.
+    submittingRef.current = false;
+    setScanPhase({ status: 'idle' });
+  }, []);
 
   const handleScan = useCallback((codes: IDetectedBarcode[]) => {
     const token = codes[0]?.rawValue.trim();
-    if (!token) return;
-    // Keep only the first decoded value; ticket #88 submits it from here.
-    setScanPhase((current) =>
-      current.status === 'idle' ? { status: 'detected', token } : current,
-    );
+    if (!token || submittingRef.current) return;
+
+    submittingRef.current = true;
+    setScanPhase({ status: 'submitting' });
+
+    void (async () => {
+      try {
+        const result = await scanService.submitToken(token);
+        // Show the confirmation immediately; labels are an enhancement.
+        setScanPhase({ status: 'success', result, details: null });
+
+        const details = await resolveScanDetails(result.attendanceID);
+        if (!details) return;
+        setScanPhase((current) =>
+          current.status === 'success' &&
+          current.result.recordID === result.recordID
+            ? { ...current, details }
+            : current,
+        );
+      } catch {
+        // #89 turns this into the verbatim API refusal copy. For now a
+        // minimal generic retry placeholder keeps the scanner paused.
+        setScanPhase({ status: 'refused' });
+      }
+    })();
   }, []);
 
-  const isDetected = scanPhase.status === 'detected';
+  const isIdle = scanPhase.status === 'idle';
   const errorContent =
     cameraPhase === 'starting' || cameraPhase === 'running'
       ? null
       : CAMERA_ERROR_CONTENT[cameraPhase];
   const ErrorIcon = errorContent?.icon;
+
+  const sessionWindow =
+    scanPhase.status === 'success' &&
+    scanPhase.details &&
+    scanPhase.details.startTime &&
+    scanPhase.details.endTime
+      ? `${formatClockTime(scanPhase.details.startTime)} – ${formatClockTime(
+          scanPhase.details.endTime,
+        )}`
+      : null;
 
   return (
     <div className="mx-auto w-full max-w-5xl">
@@ -268,7 +411,7 @@ export default function ScanAttendance() {
             </p>
           </div>
         </div>
-        <CameraStatusPill phase={cameraPhase} paused={isDetected} />
+        <CameraStatusPill phase={cameraPhase} scanPhase={scanPhase} />
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -291,6 +434,8 @@ export default function ScanAttendance() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-zinc-950 shadow-[inset_0_0_80px_rgba(0,0,0,0.45)] sm:aspect-[4/3]">
+              {/* The Scanner stays mounted for the whole visit so "Scan
+                  another" can resume it without restarting the camera. */}
               {cameraActive && (
                 <Scanner
                   key={cameraKey}
@@ -299,7 +444,7 @@ export default function ScanAttendance() {
                   onError={handleCameraError}
                   constraints={{ facingMode: { ideal: 'environment' } }}
                   formats={['qr_code']}
-                  paused={isDetected}
+                  paused={!isIdle}
                   components={{
                     finder: false,
                     torch: false,
@@ -315,7 +460,7 @@ export default function ScanAttendance() {
               )}
 
               {/* Quiet corner brackets + caption while scanning. */}
-              {cameraPhase === 'running' && !isDetected && (
+              {cameraPhase === 'running' && isIdle && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-10"
@@ -348,7 +493,7 @@ export default function ScanAttendance() {
                 </div>
               )}
 
-              {isDetected && (
+              {scanPhase.status === 'submitting' && (
                 <div
                   role="status"
                   className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-zinc-950/75 px-6 text-center"
@@ -358,15 +503,100 @@ export default function ScanAttendance() {
                     className="size-7 animate-spin text-emerald-400"
                   />
                   <p className="text-sm font-semibold text-white">
-                    QR detected — verifying…
+                    Checking your attendance…
                   </p>
                   <p className="max-w-xs text-xs text-white/60">
-                    Keep this page open while we check the code.
+                    Keep this page open while we record it.
                   </p>
                 </div>
               )}
 
-              {errorContent && ErrorIcon && (
+              {scanPhase.status === 'success' && (
+                <div
+                  role="status"
+                  className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-popover px-6 py-6 text-center"
+                >
+                  <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <Check aria-hidden="true" className="size-6" />
+                  </div>
+                  <p className="text-lg font-semibold tracking-tight text-foreground">
+                    You’re marked present
+                  </p>
+
+                  {scanPhase.details ? (
+                    <div className="flex flex-col gap-0.5">
+                      <p className="text-sm font-medium text-foreground">
+                        {scanPhase.details.eventTitle}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {scanPhase.details.session}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Recorded at{' '}
+                        {formatRecordTime(scanPhase.result.timestamp)}
+                      </p>
+                      {sessionWindow && (
+                        <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                          <Clock aria-hidden="true" className="size-3" />
+                          Session {sessionWindow}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Attendance recorded at{' '}
+                      {formatRecordTime(scanPhase.result.timestamp)}
+                    </p>
+                  )}
+
+                  <Button
+                    size="lg"
+                    autoFocus
+                    onClick={resetToIdle}
+                    className="mt-1"
+                  >
+                    <ScanQrCode aria-hidden="true" />
+                    Scan another
+                  </Button>
+                  <Link
+                    to="/student/attendance-history"
+                    className="rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    View attendance history
+                  </Link>
+                </div>
+              )}
+
+              {scanPhase.status === 'refused' && (
+                <div
+                  role="alert"
+                  className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-zinc-950/80 px-6 text-center"
+                >
+                  <div className="flex size-11 items-center justify-center rounded-full bg-white/10">
+                    <CircleAlert
+                      aria-hidden="true"
+                      className="size-5 text-white/80"
+                    />
+                  </div>
+                  <p className="text-sm font-semibold text-white">
+                    We couldn’t check that code
+                  </p>
+                  <p className="max-w-xs text-xs leading-relaxed text-white/65">
+                    The code may have expired. Scan the current code again.
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={resetToIdle}
+                    className="mt-1"
+                  >
+                    <RefreshCw aria-hidden="true" />
+                    Try again
+                  </Button>
+                </div>
+              )}
+
+              {errorContent && ErrorIcon && isIdle && (
                 <div
                   role="alert"
                   className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-6 text-center"
