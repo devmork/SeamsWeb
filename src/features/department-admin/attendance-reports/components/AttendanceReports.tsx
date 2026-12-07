@@ -66,7 +66,7 @@ export default function AttendanceReports() {
 
       {error ? (
         <Card>
-          <CardContent className="py-12 text-center text-red-600">{error}</CardContent>
+          <CardContent className="py-12 text-center text-destructive">{error}</CardContent>
         </Card>
       ) : loading ? (
         <Card>

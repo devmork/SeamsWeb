@@ -125,7 +125,7 @@ export default function OfficerSheet({
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-canvas-soft text-ink-muted-active">
+                    <AvatarFallback className="bg-canvas-soft text-ink-muted">
                       {getInitials(candidate)}
                     </AvatarFallback>
                   </Avatar>

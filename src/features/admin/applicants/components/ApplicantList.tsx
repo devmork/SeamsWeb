@@ -327,7 +327,7 @@ export default function ApplicantList() {
 
         {/* Bulk action bar */}
         {selectedCount > 0 && !isLoading && !error && (
-          <div className="flex items-center justify-between gap-3 px-6 py-3 bg-primary-soft border-b border-primary/40/20">
+          <div className="flex items-center justify-between gap-3 px-6 py-3 bg-primary-soft border-b border-primary/40">
             <div className="flex items-center gap-3 text-sm">
               <span className="font-medium text-primary">
                 {selectedCount} selected
