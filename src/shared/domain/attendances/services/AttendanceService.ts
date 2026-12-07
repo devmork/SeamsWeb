@@ -3,7 +3,7 @@ import type {
   Attendance,
   AttendanceFormData,
   AttendanceQrResponse,
-} from '@/features/admin/attendances';
+} from '@/shared/domain/attendances';
 
 function toIsoDateTime(date: string, time: string): string {
   if (!date || !time) return '';

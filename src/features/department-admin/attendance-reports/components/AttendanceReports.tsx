@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { attendanceRecordService } from '@/features/officer/scan/services/AttendanceRecordService';
 import type { AttendanceRecordResponse } from '@/features/officer/scan/attendance-record.types';
-import { attendanceService } from '@/features/admin/attendances';
-import type { Attendance } from '@/features/admin/attendances';
+import { attendanceService } from '@/shared/domain/attendances';
+import type { Attendance } from '@/shared/domain/attendances';
 
 const STATUS_LABEL: Record<number, string> = {
   1: 'Present',

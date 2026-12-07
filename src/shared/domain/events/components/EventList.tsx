@@ -20,20 +20,20 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import type { Event, EventFormData } from '@/features/admin/events/event.type';
+import type { Event, EventFormData } from '@/shared/domain/events/event.type';
 import {
   getAllEvents,
   createEvent,
   updateEvent,
   deleteEvent,
-} from '@/features/admin/events/services/EventService';
+} from '@/shared/domain/events/services/EventService';
 import EventDialog from './EventDialog';
-import AttendanceDialog from '@/features/admin/attendances/components/AttendanceDialog';
+import AttendanceDialog from '@/shared/domain/attendances/components/AttendanceDialog';
 import type {
   Attendance,
   AttendanceFormData,
-} from '@/features/admin/attendances/attendance.type';
-import attendanceService from '@/features/admin/attendances/services/AttendanceService';
+} from '@/shared/domain/attendances/attendance.type';
+import attendanceService from '@/shared/domain/attendances/services/AttendanceService';
 
 function formatDate(iso: string): string {
   if (!iso) return '';

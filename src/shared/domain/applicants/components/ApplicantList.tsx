@@ -14,12 +14,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { Applicant } from '@/features/admin/applicants/applicant.type';
+import type { Applicant } from '@/shared/domain/applicants/applicant.type';
 import {
   approveApplication,
   rejectApplication,
   getAllApplications,
-} from '@/features/admin/applicants/services/ApplicantService';
+} from '@/shared/domain/applicants/services/ApplicantService';
 import {
   Select,
   SelectContent,

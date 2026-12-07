@@ -2,8 +2,8 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import type { Student } from '@/features/admin/students/student.type';
-import { studentService } from '@/features/admin/students/services/StudentService';
+import type { Student } from '@/shared/domain/students/student.type';
+import { studentService } from '@/shared/domain/students/services/StudentService';
 
 interface StudentDeactivateDialogProps {
   open: boolean;

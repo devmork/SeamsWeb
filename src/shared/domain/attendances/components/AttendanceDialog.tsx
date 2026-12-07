@@ -13,7 +13,7 @@ import {
 import type {
   Attendance,
   AttendanceFormData,
-} from '@/features/admin/attendances/attendance.type';
+} from '@/shared/domain/attendances/attendance.type';
 
 interface AttendanceDialogProps {
   open: boolean;

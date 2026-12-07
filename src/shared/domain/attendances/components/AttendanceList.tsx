@@ -15,8 +15,8 @@ import { Button } from '@/components/ui/button';
 import type {
   Attendance,
   AttendanceFormData,
-} from '@/features/admin/attendances';
-import { attendanceService } from '@/features/admin/attendances';
+} from '@/shared/domain/attendances';
+import { attendanceService } from '@/shared/domain/attendances';
 import AttendanceDialog from './AttendanceDialog';
 
 interface AttendanceListProps {

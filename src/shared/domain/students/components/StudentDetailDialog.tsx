@@ -17,8 +17,8 @@ import { programOptions, yearLevelOptions } from '@/config/filter';
 import type {
   Student,
   StudentRequest,
-} from '@/features/admin/students/student.type';
-import { studentService } from '@/features/admin/students/services/StudentService';
+} from '@/shared/domain/students/student.type';
+import { studentService } from '@/shared/domain/students/services/StudentService';
 
 interface StudentDetailDialogProps {
   open: boolean;

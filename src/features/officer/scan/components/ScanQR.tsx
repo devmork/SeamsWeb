@@ -24,11 +24,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getAllEvents } from '@/features/admin/events/services/EventService';
-import type { Event } from '@/features/admin/events/event.type';
-import { attendanceService } from '@/features/admin/attendances';
-import type { Attendance } from '@/features/admin/attendances';
-import type { AttendanceQrResponse } from '@/features/admin/attendances';
+import { getAllEvents } from '@/shared/domain/events/services/EventService';
+import type { Event } from '@/shared/domain/events/event.type';
+import { attendanceService } from '@/shared/domain/attendances';
+import type { Attendance } from '@/shared/domain/attendances';
+import type { AttendanceQrResponse } from '@/shared/domain/attendances';
 import { attendanceRecordService } from '../services/AttendanceRecordService';
 import {
   ATTENDANCE_STATUS,

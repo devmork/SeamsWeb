@@ -21,13 +21,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Student } from '@/features/admin/students';
+import type { Student } from '@/shared/domain/students';
 import { programOptions, yearLevelOptions } from '@/config/filter';
 import {
   StudentDeactivateDialog,
   StudentDetailDialog,
   studentService,
-} from '@/features/admin/students';
+} from '@/shared/domain/students';
 
 function getFullName(student: Student) {
   return [

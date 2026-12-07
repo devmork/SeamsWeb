@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Event, EventFormData } from '@/features/admin/events/event.type';
+import type { Event, EventFormData } from '@/shared/domain/events/event.type';
 import { yearLevelOptions } from '@/config/filter';
 import { Checkbox } from '@/components/ui/checkbox';
 

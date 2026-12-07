@@ -2,7 +2,7 @@ import api from '@/service/api';
 import type {
   Applicant,
   CheckApplicationAvailabilityResponse,
-} from '@/features/admin/applicants';
+} from '@/shared/domain/applicants';
 
 export const getAllApplications = async (): Promise<Applicant[]> => {
   const response = await api.get<Applicant[]>(

@@ -1,2 +1,2 @@
-export { ApplicantList } from '@/features/admin/applicants';
-export type { Applicant } from '@/features/admin/applicants';
+export { ApplicantList } from '@/shared/domain/applicants';
+export type { Applicant } from '@/shared/domain/applicants';

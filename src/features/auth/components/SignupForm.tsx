@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { checkApplicationAvailability } from '@/features/admin/applicants';
+import { checkApplicationAvailability } from '@/shared/domain/applicants';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -75,11 +75,9 @@ function ProgressBar({ current }: { current: number }) {
 function PersonalInfoStep({
   data,
   onNext,
-  onError,
 }: {
   data: PersonalInfoData;
   onNext: (data: PersonalInfoData) => void;
-  onError: (msg: string) => void;
 }) {
   const [form, setForm] = useState<PersonalInfoData>(data);
   const [submitted, setSubmitted] = useState(false);
@@ -114,11 +112,7 @@ function PersonalInfoStep({
 
   const handleNext = () => {
     setSubmitted(true);
-    const hasErrors = Object.values(errors).some(Boolean);
-    if (hasErrors) {
-      onError('Please fix the highlighted fields.');
-      return;
-    }
+    if (Object.values(errors).some(Boolean)) return;
     onNext(form);
   };
 
@@ -246,12 +240,10 @@ function SchoolInfoStep({
   data,
   onNext,
   onBack,
-  onError,
 }: {
   data: SchoolInfoData;
   onNext: (data: SchoolInfoData) => void;
   onBack: () => void;
-  onError: (msg: string) => void;
 }) {
   const [form, setForm] = useState<SchoolInfoData>(data);
   const [submitted, setSubmitted] = useState(false);
@@ -277,11 +269,7 @@ function SchoolInfoStep({
 
   const handleNext = () => {
     setSubmitted(true);
-    const hasErrors = Object.values(errors).some(Boolean);
-    if (hasErrors) {
-      onError('Please fix the highlighted fields.');
-      return;
-    }
+    if (Object.values(errors).some(Boolean)) return;
     onNext(form);
   };
 
@@ -436,14 +424,12 @@ function ReviewStep({
   school,
   onBack,
   onConfirm,
-  onError,
   isSubmitting,
 }: {
   personal: PersonalInfoData;
   school: SchoolInfoData;
   onBack: () => void;
   onConfirm: () => void;
-  onError: (title: string, description: string) => void;
   isSubmitting: boolean;
 }) {
   const [certified, setCertified] = useState(false);
@@ -472,13 +458,7 @@ function ReviewStep({
 
   const handleConfirm = () => {
     setSubmitted(true);
-    if (!certified) {
-      onError(
-        'Action required',
-        'Please certify your academic records before continuing.',
-      );
-      return;
-    }
+    if (!certified) return;
     onConfirm();
   };
 
@@ -676,7 +656,6 @@ export default function SignupForm() {
             clearAlert();
             setStep(1);
           }}
-          onError={(msg: string) => showError('Oops!', msg)}
         />
       )}
       {step === 1 && (
@@ -691,7 +670,6 @@ export default function SignupForm() {
             clearAlert();
             setStep(0);
           }}
-          onError={(msg: string) => showError('Oops!', msg)}
         />
       )}
       {step === 2 && (
@@ -703,7 +681,6 @@ export default function SignupForm() {
             setStep(1);
           }}
           onConfirm={handleConfirm}
-          onError={showError}
           isSubmitting={isSubmitting}
         />
       )}

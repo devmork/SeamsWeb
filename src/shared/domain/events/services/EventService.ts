@@ -1,5 +1,5 @@
 import api from '@/service/api';
-import type { Event, EventFormData } from '@/features/admin/events/event.type';
+import type { Event, EventFormData } from '@/shared/domain/events/event.type';
 
 export const getAllEvents = async (): Promise<Event[]> => {
   const response = await api.get<Event[]>('/event');
