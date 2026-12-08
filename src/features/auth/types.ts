@@ -25,9 +25,9 @@ export interface SignupResponse {
 
 /**
  * Mirrors `SeamsApp.DTOs.Auth.LoginResponse` (camelCase on the wire).
- * Sign-in returns a short-lived bearer access token and its expiry instant;
- * there is no refresh token — when the access token expires, the user signs
- * in again. The current-user response leaves `accessToken`/`expiresAt` null.
+ * Sign-in returns a short-lived bearer access token and its expiry instant,
+ * plus an opaque refresh token and its absolute expiry. The refresh token is
+ * rotated on every refresh. The current-user response leaves the token fields null.
  */
 export interface AuthResponse {
   userId: number;

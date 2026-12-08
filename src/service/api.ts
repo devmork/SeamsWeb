@@ -6,9 +6,10 @@ const API_BASE_URL =
 
 // Bearer-token auth: the short-lived access token issued at sign-in is sent
 // as an Authorization header on every call. There are no cookies, no
-// credentials mode, no CSRF tokens, and no refresh token — when the access
-// token expires (401), the stored credentials are cleared and the user
-// signs in again.
+// credentials mode, and no CSRF tokens. The refresh token travels in the JSON
+// body of POST /auth/refresh and is rotated on every use. When the access token
+// expires, the client renews it with the refresh token; if that fails, the
+// stored credentials are cleared and the user signs in again.
 declare module 'axios' {
   export interface AxiosRequestConfig {
     /** Skip the 401 → clear-credentials/sign-in handling (login, logout calls). */
