@@ -12,17 +12,18 @@ export interface ManagedUser {
 }
 
 /**
- * Every role an account can display. Accounts arrive through their single
+ * Display labels for the role badge. Accounts arrive through their single
  * creation door (seeded super admin, department registration, officer
  * invite, approved student application) — there is no direct creation or
- * role-change control to offer here.
+ * cross-role change control to offer here. The known role values themselves
+ * come from `USER_ROLES` in the auth feature (the single role-list source).
  */
-export const KNOWN_ROLES: UserRole[] = [
-  'super_admin',
-  'department_admin',
-  'department_officer',
-  'student',
-];
+export const ROLE_LABELS: Record<UserRole, string> = {
+  super_admin: 'Super Admin',
+  department_admin: 'Department Admin',
+  department_officer: 'Department Officer',
+  student: 'Student',
+};
 
 export function displayName(user: ManagedUser): string {
   return user.userName?.trim() || user.email || `User ${user.id}`;

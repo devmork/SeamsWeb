@@ -11,31 +11,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { errorMessage } from '@/lib/errorMessage';
 import { departmentService } from '../services/departmentService';
 
 interface CreateDepartmentDialogProps {
   open: boolean;
   onClose: () => void;
   onCreated: () => void;
-}
-
-function errorMessage(error: unknown, fallback: string): string {
-  if (error && typeof error === 'object' && 'response' in error) {
-    const data = (error as { response?: { data?: unknown } }).response?.data;
-    if (data && typeof data === 'object') {
-      if ('Error' in data && typeof data.Error === 'string' && data.Error) {
-        return data.Error;
-      }
-      // ASP.NET validation problems return a { errors: { field: [msg] } } map.
-      if ('errors' in data && data.errors && typeof data.errors === 'object') {
-        const first = Object.values(
-          data.errors as Record<string, unknown>,
-        ).flat()[0];
-        if (typeof first === 'string' && first) return first;
-      }
-    }
-  }
-  return fallback;
 }
 
 export default function CreateDepartmentDialog({

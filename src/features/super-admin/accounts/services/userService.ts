@@ -1,5 +1,6 @@
 import api from '@/service/api';
-import { KNOWN_ROLES, type ManagedUser } from '../types';
+import { USER_ROLES } from '@/features/auth/types';
+import type { ManagedUser } from '../types';
 
 /** Mirrors `SeamsApp.DTOs.User.UserResponse`. */
 type UserDto = {
@@ -12,9 +13,10 @@ type UserDto = {
   role: string | null;
 };
 
-function normalizeRole(role: string | null): ManagedUser['role'] {
+/** Accounts display semantics differ from auth's `normalizeRole`: unknown → null. */
+function toKnownRole(role: string | null): ManagedUser['role'] {
   const normalized = role?.trim().toLowerCase();
-  return KNOWN_ROLES.find((r) => r === normalized) ?? null;
+  return USER_ROLES.find((r) => r === normalized) ?? null;
 }
 
 function toManagedUser(dto: UserDto): ManagedUser {
@@ -23,7 +25,7 @@ function toManagedUser(dto: UserDto): ManagedUser {
     userName: dto.userName,
     email: dto.email,
     isActive: dto.isActive,
-    role: normalizeRole(dto.role),
+    role: toKnownRole(dto.role),
   };
 }
 
@@ -32,12 +34,6 @@ export const userService = {
   async getUsers(): Promise<ManagedUser[]> {
     const { data } = await api.get<UserDto[]>('/user');
     return Array.isArray(data) ? data.map(toManagedUser) : [];
-  },
-
-  /** `GET /api/user/{userId}` — Super Admin only. */
-  async getUser(userId: number): Promise<ManagedUser> {
-    const { data } = await api.get<UserDto>(`/user/${userId}`);
-    return toManagedUser(data);
   },
 
   /**

@@ -23,27 +23,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { errorMessage } from '@/lib/errorMessage';
 import { officerService } from '../services/officerService';
 import { officerInitials, officerName, type ManagedOfficer } from '../types';
 import CreateOfficerDialog from './CreateOfficerDialog';
-
-function errorMessage(error: unknown, fallback: string): string {
-  if (error && typeof error === 'object' && 'response' in error) {
-    const data = (error as { response?: { data?: unknown } }).response?.data;
-    if (data && typeof data === 'object') {
-      if ('Error' in data && typeof data.Error === 'string' && data.Error) {
-        return data.Error;
-      }
-      if ('errors' in data && data.errors && typeof data.errors === 'object') {
-        const first = Object.values(
-          data.errors as Record<string, unknown>,
-        ).flat()[0];
-        if (typeof first === 'string' && first) return first;
-      }
-    }
-  }
-  return fallback;
-}
 
 export default function OfficerManagement() {
   const [officers, setOfficers] = useState<ManagedOfficer[]>([]);

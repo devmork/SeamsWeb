@@ -59,7 +59,8 @@ export type SchoolInfoData = {
   department: string;
 };
 
-const ROLES: UserRole[] = [
+/** Every application role, in display order. The single role-list source. */
+export const USER_ROLES: UserRole[] = [
   'super_admin',
   'department_admin',
   'department_officer',
@@ -69,5 +70,5 @@ const ROLES: UserRole[] = [
 /** Backend roles are lowercase; anything unknown falls back to `student`. */
 export function normalizeRole(role: string | null | undefined): UserRole {
   const normalized = role?.trim().toLowerCase() as UserRole | undefined;
-  return normalized && ROLES.includes(normalized) ? normalized : 'student';
+  return normalized && USER_ROLES.includes(normalized) ? normalized : 'student';
 }

@@ -16,23 +16,14 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getCurrentUser } from '@/features/auth/services/AuthService';
+import { errorMessage } from '@/lib/errorMessage';
 import { userService } from '../services/userService';
 import {
   displayName,
   initialsOf,
+  ROLE_LABELS,
   type ManagedUser,
 } from '../types';
-
-function errorMessage(error: unknown, fallback: string): string {
-  if (error && typeof error === 'object' && 'response' in error) {
-    const data = (error as { response?: { data?: unknown } }).response?.data;
-    if (data && typeof data === 'object' && 'Error' in data) {
-      const message = (data as { Error?: unknown }).Error;
-      if (typeof message === 'string' && message) return message;
-    }
-  }
-  return fallback;
-}
 
 function StateCard({
   icon,
@@ -87,9 +78,12 @@ export default function UserManagement() {
   const [pendingUserId, setPendingUserId] = useState<number | null>(null);
 
   // Activation changes are Super Admin-only on the backend. There is no
-  // direct account creation or role-change door here: accounts arrive via
-  // department registration, officer invitation, or an approved student
-  // application, and the backend refuses every role change.
+  // direct account creation door here: accounts arrive via department
+  // registration, officer invitation, or an approved student application.
+  // Under the one-door rules the backend refuses cross-role changes and
+  // role removal (an account always keeps its single role); mistakes are
+  // corrected by deactivating the account, or — for a department officer —
+  // by removing it and re-inviting a fresh account.
   const currentUser = getCurrentUser();
   const canDeactivate = currentUser?.role === 'super_admin';
 
@@ -247,7 +241,7 @@ export default function UserManagement() {
                       </TableCell>
                       <TableCell>
                         {user.role ? (
-                          <Badge variant="outline">{user.role}</Badge>
+                          <Badge variant="outline">{ROLE_LABELS[user.role]}</Badge>
                         ) : (
                           <span className="text-muted-foreground/60 text-sm">None</span>
                         )}

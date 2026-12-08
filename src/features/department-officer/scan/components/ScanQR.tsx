@@ -234,7 +234,7 @@ export default function ScanQR() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="text-xs font-semibold tracking-[0.125px] text-muted-foreground">Officer Portal</p>
+        <p className="text-xs font-semibold tracking-[0.125px] text-muted-foreground">Department Officer Portal</p>
         <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] mt-1 text-foreground">Session QR</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Display the rotating QR for students to scan, and watch arrivals as
