@@ -66,12 +66,6 @@ export default function DepartmentManagement() {
     <div className="flex-1 min-w-0">
       <div className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Departments</h1>
-            <p className="text-sm text-muted-foreground">
-              Each department is run by one admin and stages its own events.
-            </p>
-          </div>
           <Button onClick={() => setIsCreateOpen(true)}>
             <Plus className="size-4" />
             New department
@@ -100,7 +94,9 @@ export default function DepartmentManagement() {
             <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Building2 className="size-5" />
             </div>
-            <p className="text-base font-semibold text-foreground">No departments yet</p>
+            <p className="text-base font-semibold text-foreground">
+              No departments yet
+            </p>
             <p className="text-sm text-muted-foreground">
               Create the first department to start staffing events.
             </p>
@@ -124,7 +120,9 @@ export default function DepartmentManagement() {
                 {departments.map((department) => (
                   <TableRow key={department.departmentId}>
                     <TableCell className="pl-6">
-                      <div className="font-medium text-foreground">{department.name}</div>
+                      <div className="font-medium text-foreground">
+                        {department.name}
+                      </div>
                       {department.description && (
                         <div className="text-xs text-muted-foreground">
                           {department.description}
@@ -141,7 +139,11 @@ export default function DepartmentManagement() {
                       {department.eventCount}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={department.status === 1 ? 'success' : 'secondary'}>
+                      <Badge
+                        variant={
+                          department.status === 1 ? 'success' : 'secondary'
+                        }
+                      >
                         {department.status === 1 ? 'Active' : 'Inactive'}
                       </Badge>
                     </TableCell>

@@ -93,9 +93,7 @@ export default function UserManagement() {
     try {
       setUsers(await userService.getUsers());
     } catch (err) {
-      setError(
-        errorMessage(err, 'Failed to load users. Please try again.'),
-      );
+      setError(errorMessage(err, 'Failed to load users. Please try again.'));
     } finally {
       setIsLoading(false);
       setIsReloading(false);
@@ -139,14 +137,6 @@ export default function UserManagement() {
     <div className="flex-1 min-w-0">
       <div className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Accounts</h1>
-            <p className="text-sm text-muted-foreground">
-              Browse accounts and activate or deactivate them. Accounts are
-              created through department registration, officer invitation, or
-              approved student applications.
-            </p>
-          </div>
           <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/60" />
             <Input
@@ -224,9 +214,7 @@ export default function UserManagement() {
                           <span className="font-medium text-foreground whitespace-nowrap">
                             {displayName(user)}
                           </span>
-                          {isSelf && (
-                            <Badge variant="outline">You</Badge>
-                          )}
+                          {isSelf && <Badge variant="outline">You</Badge>}
                         </div>
                       </TableCell>
                       <TableCell className="text-foreground/70">
@@ -234,16 +222,22 @@ export default function UserManagement() {
                       </TableCell>
                       <TableCell>
                         <Badge
-                          variant={user.isActive === 1 ? 'success' : 'secondary'}
+                          variant={
+                            user.isActive === 1 ? 'success' : 'secondary'
+                          }
                         >
                           {user.isActive === 1 ? 'Active' : 'Disabled'}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         {user.role ? (
-                          <Badge variant="outline">{ROLE_LABELS[user.role]}</Badge>
+                          <Badge variant="outline">
+                            {ROLE_LABELS[user.role]}
+                          </Badge>
                         ) : (
-                          <span className="text-muted-foreground/60 text-sm">None</span>
+                          <span className="text-muted-foreground/60 text-sm">
+                            None
+                          </span>
                         )}
                       </TableCell>
                       <TableCell className="pr-6 text-right">
