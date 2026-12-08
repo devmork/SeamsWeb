@@ -10,7 +10,8 @@ import { navigationData } from '@/config/navigation';
 import { Toaster } from '@/components/ui/sonner';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
 import type { UserRole } from '@/features/auth/types';
-import { getTokenExpiry } from '@/features/auth/authToken';
+import { ACCESS_TOKEN_REFRESH_LEEWAY_MS, getTokenExpiry } from '@/features/auth/authToken';
+import { refreshSession } from '@/service/api';
 
 export default function AuthenticatedLayout() {
   const location = useLocation();
@@ -19,30 +20,36 @@ export default function AuthenticatedLayout() {
   const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
   const expiresAt = useAuthStore((state) => state.expiresAt);
-  const clearAuth = useAuthStore((state) => state.clearAuth);
+  const refreshToken = useAuthStore((state) => state.refreshToken);
   const navigate = useNavigate();
 
-  // Sign out proactively while the user remains on an authenticated page.
-  // The API interceptor remains the fallback for server-side expiry/revocation.
+  // Renew the session shortly before the access token expires, while the user
+  // remains on an authenticated page. A failed renewal clears auth and goes to
+  // sign-in. The API interceptor remains the fallback for mid-request expiry.
   useEffect(() => {
     const expiry = getTokenExpiry(expiresAt);
     if (!user || !accessToken || expiry === null) return;
 
-    const delay = expiry - Date.now();
-    const expire = () => {
-      if (useAuthStore.getState().accessToken !== accessToken) return;
-      clearAuth();
-      void navigate({ to: '/login' });
+    const renew = () => {
+      void refreshSession().then((renewed) => {
+        if (!renewed) void navigate({ to: '/login' });
+      });
     };
+    const renewAt = refreshToken
+      ? expiry - ACCESS_TOKEN_REFRESH_LEEWAY_MS
+      : expiry;
+    const delay = renewAt - Date.now();
 
     if (!Number.isFinite(delay) || delay <= 0) {
-      expire();
+      renew();
       return;
     }
 
-    const timer = window.setTimeout(expire, delay);
+    const timer = window.setTimeout(() => {
+      if (useAuthStore.getState().accessToken === accessToken) renew();
+    }, delay);
     return () => window.clearTimeout(timer);
-  }, [accessToken, clearAuth, expiresAt, navigate, user]);
+  }, [accessToken, expiresAt, navigate, refreshToken, user]);
 
   // `_authenticated/route.tsx` already guards entry, and the logout action
   // navigates to /login itself. Rendering nothing here (instead of a

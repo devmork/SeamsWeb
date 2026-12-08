@@ -35,6 +35,8 @@ export interface AuthResponse {
   role: string;
   accessToken?: string | null;
   expiresAt?: string | null;
+  refreshToken?: string | null;
+  refreshTokenExpiresAt?: string | null;
 }
 
 export interface SignupData {
