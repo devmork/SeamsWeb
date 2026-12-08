@@ -10,6 +10,7 @@ import { navigationData } from '@/config/navigation';
 import { Toaster } from '@/components/ui/sonner';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
 import type { UserRole } from '@/features/auth/types';
+import { getTokenExpiry } from '@/features/auth/authToken';
 
 export default function AuthenticatedLayout() {
   const location = useLocation();
@@ -24,9 +25,10 @@ export default function AuthenticatedLayout() {
   // Sign out proactively while the user remains on an authenticated page.
   // The API interceptor remains the fallback for server-side expiry/revocation.
   useEffect(() => {
-    if (!user || !accessToken || !expiresAt) return;
+    const expiry = getTokenExpiry(expiresAt);
+    if (!user || !accessToken || expiry === null) return;
 
-    const delay = Date.parse(expiresAt) - Date.now();
+    const delay = expiry - Date.now();
     const expire = () => {
       if (useAuthStore.getState().accessToken !== accessToken) return;
       clearAuth();

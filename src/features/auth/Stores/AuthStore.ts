@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User } from '../types';
+import { isActiveAccessToken } from '../authToken';
 
 export interface AuthTokens {
     /** A newly issued access token. Null/undefined means "none issued" (see setTokens). */
@@ -42,13 +43,7 @@ export const useAuthStore = create<AuthState>()(
                 }),
             isAuthenticated: () => {
                 const { user, accessToken, expiresAt } = get();
-                const expiry = expiresAt ? Date.parse(expiresAt) : NaN;
-                return (
-                    !!user &&
-                    !!accessToken &&
-                    Number.isFinite(expiry) &&
-                    expiry > Date.now()
-                );
+                return !!user && isActiveAccessToken(accessToken, expiresAt);
             },
         }),
         {
