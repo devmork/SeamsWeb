@@ -3,6 +3,7 @@ import {
   Calendar,
   ClipboardCheck,
   FileUser,
+  GraduationCap,
   LayoutDashboard,
   ScanQrCode,
   ShieldCheck,
@@ -24,11 +25,12 @@ type NavItemsByRole = {
 export const navigationData = {
   navByRole: {
     // Super Admin console: handles student applications and manages students,
-    // departments, and accounts.
+    // departments, programs and year levels, and accounts.
     super_admin: [
       { name: 'Applicants', url: '/super-admin/applicants', icon: FileUser },
       { name: 'Students', url: '/super-admin/students', icon: Users },
       { name: 'Departments', url: '/super-admin/departments', icon: Building2 },
+      { name: 'Programs', url: '/super-admin/programs', icon: GraduationCap },
       { name: 'Accounts', url: '/super-admin/accounts', icon: UserCog },
     ],
     // Department admin console: events + attendance reports; can add officers.
