@@ -40,7 +40,16 @@ export const useAuthStore = create<AuthState>()(
                     accessToken: null,
                     expiresAt: null,
                 }),
-            isAuthenticated: () => !!get().user && !!get().accessToken,
+            isAuthenticated: () => {
+                const { user, accessToken, expiresAt } = get();
+                const expiry = expiresAt ? Date.parse(expiresAt) : NaN;
+                return (
+                    !!user &&
+                    !!accessToken &&
+                    Number.isFinite(expiry) &&
+                    expiry > Date.now()
+                );
+            },
         }),
         {
             name: 'auth-storage',

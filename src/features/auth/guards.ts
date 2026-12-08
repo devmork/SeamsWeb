@@ -18,10 +18,15 @@ export const ROLE_HOME: Record<UserRole, string> = {
  * Throws a TanStack Router redirect — call it from a route's `beforeLoad`.
  */
 export function requireRole(...roles: UserRole[]) {
-  const user = useAuthStore.getState().user;
+  const { user, isAuthenticated } = useAuthStore.getState();
   const role = normalizeRole(user?.role);
 
-  if (!user || !roles.includes(role)) {
-    throw redirect({ to: user ? ROLE_HOME[role] : '/login' });
+  if (!user || !isAuthenticated() || !role) {
+    useAuthStore.getState().clearAuth();
+    throw redirect({ to: '/login' });
+  }
+
+  if (!roles.includes(role)) {
+    throw redirect({ to: ROLE_HOME[role] });
   }
 }
