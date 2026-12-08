@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository. Keep changes small, ve
 
 ## Project
 
-SeamsWeb: React 19 + TypeScript + Vite 7 single-page frontend for the Seams product (admin / officer / student areas). UI stack: TanStack Router, TanStack Query, Zustand, axios, Tailwind v4 + shadcn/radix. Backend is a separate .NET API repo and is not part of this codebase.
+SeamsWeb: React 19 + TypeScript + Vite 7 single-page frontend for the Seams product (super admin / department admin / department officer / student areas). UI stack: TanStack Router, TanStack Query, Zustand, axios, Tailwind v4 + shadcn/radix. Backend is a separate .NET API repo and is not part of this codebase.
 
 ## Commands
 
@@ -23,15 +23,15 @@ Gotcha: `npm run lint` runs ESLint over the whole repo and currently reports err
 ## Setup
 
 - `.env` is gitignored. Local development expects the .NET backend at `http://localhost:7122/api`; `VITE_API_BASE_URL` in `.env` points there (the axios client in `src/service/api.ts` falls back to the same default).
-- Auth: token + user live in a persisted Zustand store (`src/features/auth/Stores/AuthStore.ts`, storage key `auth-storage`). The axios instance in `src/service/api.ts` attaches the Bearer token and clears auth / redirects to `/login` on 401.
+- Auth: cookie-based, no bearer token. The session lives in the backend's HttpOnly `seams.auth` cookie; the user profile (including one of the four roles: `super_admin`, `department_admin`, `department_officer`, `student`) lives in a persisted Zustand store (`src/features/auth/Stores/AuthStore.ts`, storage key `auth-storage`). The axios instance in `src/service/api.ts` sends credentials on every request, echoes the `XSRF-TOKEN` cookie as the `X-XSRF-TOKEN` header for unsafe methods, and clears auth / redirects to `/login` on 401. Role strings must match the backend exactly — `normalizeRole` in `src/features/auth/types.ts` falls back to `student` for unknown roles, so a mismatched backend/SPA deployment silently misroutes users; ship both together.
 
 ## Architecture
 
 - Entry: `src/main.tsx` → TanStack Router, tree from generated `src/routeTree.gen.ts`.
 - Routing: file-based via `@tanstack/router-plugin` in `vite.config.ts` (`target: 'react'`, auto code splitting). Adding route files under `src/routes/` (including `_auth` / `_authenticated` pathless layouts) regenerates the tree — restart the dev server after adding files. `src/routeTree.gen.ts` is generated and gitignored; never hand-edit or commit it.
 - Path alias: `@/*` → `src/*` (vite config + both tsconfigs).
-- Routes: `/` redirects to `/login`. `_auth` group: `/login`, `/signup`, `/verify`. `_authenticated` group: auth guard in `beforeLoad` redirects to `/login` without token/user; contains `/admin/*`, `/officer/*`, `/student/*`. Layouts in `src/shared/layouts`; nav config in `src/config/navigation.ts` (per-role nav).
-- Feature modules: `src/features/<domain>/` with `components/`, `services/`, types, and `index.ts` barrel. Domains: `admin`, `auth`, `officer`, `student`.
+- Routes: `/` redirects to `/login`. `_auth` group: `/login`, `/signup`, `/verify`. `_authenticated` group: per-area layout guards (`requireRole` in `src/features/auth/guards.ts`) bounce signed-in users outside the area to their role home (`ROLE_HOME`: Super Admin → Applicants, Department Admin → Events, Department Officer → Dashboard, Student → Dashboard) and anonymous users to `/login`; contains `/super-admin/*`, `/department-admin/*`, `/department-officer/*`, `/student/*`. Layouts in `src/shared/layouts`; nav config in `src/config/navigation.ts` (per-role nav).
+- Feature modules: `src/features/<domain>/` with `components/`, `services/`, types, and `index.ts` barrel. Domains: `auth`, `super-admin`, `department-admin`, `department-officer`, `student`.
 - Shared code: `src/components/ui` (shadcn components), `src/shared/`, `src/lib/`, `src/service/api.ts`, `src/config/`, `src/hooks/`.
 
 ## Conventions and quirks
@@ -41,6 +41,7 @@ Gotcha: `npm run lint` runs ESLint over the whole repo and currently reports err
 - Prettier config exists (`.prettierrc`, singleQuote) but there is no Prettier script/dependency — formatting is not enforced by tooling here.
 - Styling: Tailwind v4 via `@tailwindcss/vite`, design tokens as CSS variables in `src/index.css` (`@theme inline`), shadcn component config in `components.json`.
 - Server state: TanStack Query client in `src/lib/query-client.ts` (staleTime 60s, retry 1).
+- Signup accepts any email domain (no institutional-domain rule in the form); the backend flow is signup → OTP verification → pending → Super Admin approval.
 
 ## Design system
 
