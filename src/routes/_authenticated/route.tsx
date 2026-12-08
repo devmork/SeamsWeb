@@ -1,11 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import AuthenticatedLayout from '@/shared/layouts/AuthenticatedLayout';
-import { useAuthStore } from '@/features/auth/Stores/AuthStore';
+import { validatePersistedAuth } from '@/features/auth/services/AuthService';
 
 export const Route = createFileRoute('/_authenticated')({
-  beforeLoad: () => {
-    const { user } = useAuthStore.getState();
-    if (!user) {
+  beforeLoad: async () => {
+    if (!(await validatePersistedAuth())) {
       throw redirect({ to: '/login' });
     }
   },

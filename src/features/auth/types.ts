@@ -70,8 +70,10 @@ export const USER_ROLES: UserRole[] = [
   'student',
 ];
 
-/** Backend roles are lowercase; anything unknown falls back to `student`. */
-export function normalizeRole(role: string | null | undefined): UserRole {
+/** Backend roles are lowercase; unknown or malformed roles are rejected. */
+export function normalizeRole(
+  role: string | null | undefined,
+): UserRole | null {
   const normalized = role?.trim().toLowerCase() as UserRole | undefined;
-  return normalized && USER_ROLES.includes(normalized) ? normalized : 'student';
+  return normalized && USER_ROLES.includes(normalized) ? normalized : null;
 }

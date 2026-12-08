@@ -15,9 +15,8 @@ import {
 } from '@/components/ui/field';
 import AuthLayout from '@/shared/layouts/AuthLayout';
 import { ROLE_HOME } from '../guards';
-import { logIn } from '@/features/auth/services/AuthService';
+import { authResponseToUser, logIn } from '@/features/auth/services/AuthService';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
-import { normalizeRole, type AuthResponse, type User } from '@/features/auth/types';
 import { Input } from '@/components/ui/input';
 
 const loginSchema = z.object({
@@ -26,16 +25,6 @@ const loginSchema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
-
-function toUser(response: AuthResponse): User {
-  return {
-    id: response.userId,
-    name: response.email.split('@')[0],
-    email: response.email,
-    role: normalizeRole(response.role),
-    avatar: null,
-  };
-}
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -53,7 +42,12 @@ export default function LoginForm() {
   const loginMutation = useMutation({
     mutationFn: (data: LoginFormValues) => logIn(data),
     onSuccess: (response) => {
-      const user = toUser(response);
+      const user = authResponseToUser(response);
+      if (!user) {
+        useAuthStore.getState().clearAuth();
+        toast.error('Your account has an invalid role. Please contact an administrator.');
+        return;
+      }
       setUser(user);
 
       navigate({ to: ROLE_HOME[user.role] });
