@@ -4,6 +4,8 @@ import {
   Clock,
   LogIn,
   LogOut,
+  Pause,
+  Play,
   QrCode,
   RefreshCw,
 } from 'lucide-react';
@@ -56,6 +58,27 @@ function formatSessionLabel(session: Attendance): string {
   return `${session.title} — ${formatDate(session.date)}, ${formatTime(session.startTime)}`;
 }
 
+function parseLocalDay(iso: string, addDays = 0): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+  if (!match) return null;
+  const [, year, month, day] = match;
+  return new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day) + addDays,
+  ).getTime();
+}
+
+function hasEventEnded(event: Event, now: number): boolean {
+  const endDayExclusive = parseLocalDay(event.endDate, 1);
+  return endDayExclusive !== null && now >= endDayExclusive;
+}
+
+function hasSessionEnded(session: Attendance, now: number): boolean {
+  const endTime = new Date(session.endTime).getTime();
+  return Number.isFinite(endTime) && now >= endTime;
+}
+
 function StatusBadge({ status }: { status: number }) {
   return status === ATTENDANCE_STATUS.Present ? (
     <Badge variant="success">Present</Badge>
@@ -74,6 +97,8 @@ export default function ScanQR() {
   const [sessions, setSessions] = useState<Attendance[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string>('');
   const [selectedAttendanceId, setSelectedAttendanceId] = useState<string>('');
+  const [isPaused, setIsPaused] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingSessions, setLoadingSessions] = useState(false);
@@ -98,6 +123,33 @@ export default function ScanQR() {
     [sessions, selectedAttendanceId],
   );
 
+  // Keep the selected option present if it expires while this page is open;
+  // other ended options disappear as the local clock advances.
+  const availableEvents = useMemo(
+    () =>
+      events.filter(
+        (event) =>
+          String(event.eventId) === selectedEventId ||
+          !hasEventEnded(event, now),
+      ),
+    [events, now, selectedEventId],
+  );
+
+  const availableSessions = useMemo(
+    () =>
+      sessions.filter(
+        (session) =>
+          String(session.attendanceId) === selectedAttendanceId ||
+          !hasSessionEnded(session, now),
+      ),
+    [sessions, now, selectedAttendanceId],
+  );
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
   // Load events once
   useEffect(() => {
     (async () => {
@@ -114,6 +166,7 @@ export default function ScanQR() {
   // Load sessions whenever the event changes
   useEffect(() => {
     setSelectedAttendanceId('');
+    setIsPaused(false);
     setSessions([]);
     setQr(null);
     setScanHistory([]);
@@ -183,7 +236,7 @@ export default function ScanQR() {
 
   // Schedule refresh + countdown whenever a new QR is loaded
   useEffect(() => {
-    if (!qr || !selectedAttendanceId) return;
+    if (!qr || !selectedAttendanceId || isPaused || loadingQr) return;
 
     if (countdownRef.current) clearInterval(countdownRef.current);
     if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
@@ -200,7 +253,7 @@ export default function ScanQR() {
       if (countdownRef.current) clearInterval(countdownRef.current);
       if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
     };
-  }, [qr?.token]);
+  }, [qr?.token, isPaused, loadingQr, selectedAttendanceId]);
 
   // Poll scan history periodically while a session is active
   useEffect(() => {
@@ -219,7 +272,20 @@ export default function ScanQR() {
   }, [selectedAttendanceId]);
 
   const handleManualRefresh = () => {
-    if (selectedAttendanceId) fetchQr(Number(selectedAttendanceId));
+    if (selectedAttendanceId && !isPaused) {
+      fetchQr(Number(selectedAttendanceId));
+    }
+  };
+
+  const handlePauseToggle = () => {
+    if (isPaused) {
+      setIsPaused(false);
+      if (selectedAttendanceId) {
+        fetchQr(Number(selectedAttendanceId));
+      }
+      return;
+    }
+    setIsPaused(true);
   };
 
   const qrSrc = qr?.qrCode
@@ -254,7 +320,10 @@ export default function ScanQR() {
             </label>
             <Select
               value={selectedEventId}
-              onValueChange={(v) => setSelectedEventId(v ?? '')}
+              onValueChange={(v) => {
+                setSelectedEventId(v ?? '');
+                setIsPaused(false);
+              }}
               disabled={loadingEvents}
             >
               <SelectTrigger id="officer-event">
@@ -265,7 +334,7 @@ export default function ScanQR() {
                 />
               </SelectTrigger>
               <SelectContent>
-                {events.map((event) => (
+                {availableEvents.map((event) => (
                   <SelectItem key={event.eventId} value={String(event.eventId)}>
                     {event.title}
                   </SelectItem>
@@ -283,7 +352,10 @@ export default function ScanQR() {
             </label>
             <Select
               value={selectedAttendanceId}
-              onValueChange={(v) => setSelectedAttendanceId(v ?? '')}
+              onValueChange={(v) => {
+                setSelectedAttendanceId(v ?? '');
+                setIsPaused(false);
+              }}
               disabled={!selectedEventId || loadingSessions}
             >
               <SelectTrigger id="officer-session">
@@ -298,7 +370,7 @@ export default function ScanQR() {
                 />
               </SelectTrigger>
               <SelectContent>
-                {sessions.map((session) => (
+                {availableSessions.map((session) => (
                   <SelectItem
                     key={session.attendanceId}
                     value={String(session.attendanceId)}
@@ -347,12 +419,45 @@ export default function ScanQR() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {selectedAttendanceId && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-muted-foreground">
+                  {isPaused
+                    ? 'QR paused on this page only.'
+                    : 'Pause hides the QR on this page only.'}
+                </p>
+                <Button
+                  variant={isPaused ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={handlePauseToggle}
+                  aria-label={isPaused ? 'Resume QR display' : 'Pause QR display'}
+                >
+                  {isPaused ? (
+                    <Play className="h-3.5 w-3.5" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5" />
+                  )}
+                  {isPaused ? 'Resume QR' : 'Pause QR'}
+                </Button>
+              </div>
+            )}
             <div className="flex min-h-80 flex-col items-center justify-center rounded-xl border border-border bg-muted/40">
               {!selectedAttendanceId ? (
                 <div className="flex flex-col items-center gap-2 px-8 py-10 text-center">
                   <QrCode className="h-8 w-8 text-muted-foreground/60" />
                   <p className="text-sm text-muted-foreground">
                     Select an event and session to display the QR code.
+                  </p>
+                </div>
+              ) : isPaused ? (
+                <div className="flex flex-col items-center gap-2 px-8 py-10 text-center">
+                  <QrCode className="h-8 w-8 text-muted-foreground/60" />
+                  <p className="text-sm font-medium text-foreground">
+                    QR display paused
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Any QR already issued remains subject to its normal expiry
+                    and this session’s time window.
                   </p>
                 </div>
               ) : loadingQr ? (
