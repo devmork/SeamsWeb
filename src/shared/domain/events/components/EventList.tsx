@@ -68,7 +68,7 @@ function getSessionStatus(
   const end = new Date(att.endTime).getTime();
   if (Number.isNaN(start) || Number.isNaN(end)) return null;
   if (now < start) return 'upcoming';
-  if (now <= end) return 'ongoing';
+  if (now < end) return 'ongoing';
   return 'ended';
 }
 
@@ -103,6 +103,14 @@ function parseLocalDay(iso: string, addDays = 0): number | null {
   if (!match) return null;
   const [, y, m, d] = match;
   return new Date(Number(y), Number(m) - 1, Number(d) + addDays).getTime();
+}
+
+function canAddSession(
+  event: Pick<Event, 'endDate'>,
+  now: number,
+): boolean {
+  const endDayExclusive = parseLocalDay(event.endDate, 1);
+  return endDayExclusive !== null && now < endDayExclusive;
 }
 
 /** Badge classes match `sessionVisual` in the student attendance page. */
@@ -405,6 +413,7 @@ export default function EventList() {
             const isLoadingSessions = loadingSessionsFor === event.eventId;
             const isDeletingEvent = deletingEventId === event.eventId;
             const eventStatus = getEventStatus(event, attendanceMap[event.eventId], now);
+            const sessionCreationAllowed = canAddSession(event, now);
 
             return (
               <Card
@@ -504,7 +513,9 @@ export default function EventList() {
                         </div>
                       ) : sessions.length === 0 ? (
                         <div className="text-center py-4 text-sm text-muted-foreground/60">
-                          No sessions yet. Add one below.
+                          {sessionCreationAllowed
+                            ? 'No sessions yet. Add one below.'
+                            : 'No sessions yet.'}
                         </div>
                       ) : (
                         sessions.map((att) => {
@@ -613,20 +624,29 @@ export default function EventList() {
                       )}
 
                       {/* Add session button */}
-                      <button
-                        onClick={() =>
-                          setAttDialog({
-                            open: true,
-                            mode: 'create',
-                            attendance: null,
-                            eventId: event.eventId,
-                          })
-                        }
-                        className="w-full mt-1 border border-dashed border-border rounded-lg py-2.5 text-sm text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
-                      >
-                        <Plus size={14} />
-                        Add Attendance Session
-                      </button>
+                      {sessionCreationAllowed ? (
+                        <button
+                          onClick={() =>
+                            setAttDialog({
+                              open: true,
+                              mode: 'create',
+                              attendance: null,
+                              eventId: event.eventId,
+                            })
+                          }
+                          className="w-full mt-1 border border-dashed border-border rounded-lg py-2.5 text-sm text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
+                        >
+                          <Plus size={14} />
+                          Add Attendance Session
+                        </button>
+                      ) : (
+                        <p
+                          role="status"
+                          className="w-full mt-1 rounded-lg bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground"
+                        >
+                          This event has ended. Extend its end date to add sessions.
+                        </p>
+                      )}
                     </div>
                   )}
                 </CardContent>
