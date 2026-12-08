@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Check, X, Search, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -28,11 +29,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import { statusOptions } from '@/config/filter';
 import {
-  programOptions,
-  statusOptions,
-  yearLevelOptions,
-} from '@/config/filter';
+  activeProgramsQuery,
+  activeYearLevelsQuery,
+  toProgramOption,
+  toYearLevelOption,
+  withSavedOptions,
+} from '@/features/super-admin/programs-year-levels';
 
 function getFullName(s: Applicant) {
   return [s.firstName, s.middleName, s.lastName, s.suffix]
@@ -51,6 +55,19 @@ export default function ApplicantList() {
   const [filterProgram, setFilterProgram] = useState('all');
   const [filterYear, setFilterYear] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+
+  const { data: programs = [] } = useQuery(activeProgramsQuery);
+  const { data: yearLevels = [] } = useQuery(activeYearLevelsQuery);
+
+  // Deactivated values still on loaded applicants stay filterable.
+  const programFilterOptions = withSavedOptions(
+    programs.map(toProgramOption),
+    students.map((s) => ({ id: s.programId, name: s.course })),
+  );
+  const yearLevelFilterOptions = withSavedOptions(
+    yearLevels.map(toYearLevelOption),
+    students.map((s) => ({ id: s.yearLevelId, name: s.yearLevel })),
+  );
 
   // ── Bulk selection state ─────────────────────────────────────────────
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
@@ -85,8 +102,9 @@ export default function ApplicantList() {
       s.email.toLowerCase().includes(q);
 
     const matchesProgram =
-      filterProgram === 'all' || s.course === filterProgram;
-    const matchesYear = filterYear === 'all' || s.yearLevel === filterYear;
+      filterProgram === 'all' || String(s.programId) === filterProgram;
+    const matchesYear =
+      filterYear === 'all' || String(s.yearLevelId) === filterYear;
     const matchesStatus =
       filterStatus === 'all' || s.status.toString() === filterStatus;
 
@@ -282,9 +300,9 @@ export default function ApplicantList() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Programs</SelectItem>
-                  {programOptions.map((prog) => (
-                    <SelectItem key={prog} value={prog}>
-                      {prog}
+                  {programFilterOptions.map(({ id, name }) => (
+                    <SelectItem key={id} value={String(id)}>
+                      {name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -297,9 +315,9 @@ export default function ApplicantList() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Year Levels</SelectItem>
-                  {yearLevelOptions.map(({ value, label }) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
+                  {yearLevelFilterOptions.map(({ id, name }) => (
+                    <SelectItem key={id} value={String(id)}>
+                      {name}
                     </SelectItem>
                   ))}
                 </SelectContent>

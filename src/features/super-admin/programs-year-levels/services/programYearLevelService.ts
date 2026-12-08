@@ -13,6 +13,12 @@ export const programYearLevelService = {
     return Array.isArray(data) ? data : [];
   },
 
+  /** `GET /api/program/active` — anonymous; active programs only, for pickers. */
+  async getActivePrograms(): Promise<AcademicProgram[]> {
+    const { data } = await api.get<AcademicProgram[]>('/program/active');
+    return Array.isArray(data) ? data : [];
+  },
+
   /** `POST /api/program` — name only. */
   async createProgram(name: string): Promise<AcademicProgram> {
     const { data } = await api.post<AcademicProgram>('/program', { name });
@@ -36,6 +42,12 @@ export const programYearLevelService = {
   /** `GET /api/year-level` — Super Admin only; includes deactivated year levels. */
   async getYearLevels(): Promise<YearLevel[]> {
     const { data } = await api.get<YearLevel[]>('/year-level');
+    return Array.isArray(data) ? data : [];
+  },
+
+  /** `GET /api/year-level/active` — anonymous; ordered by sort order, active only, for pickers. */
+  async getActiveYearLevels(): Promise<YearLevel[]> {
+    const { data } = await api.get<YearLevel[]>('/year-level/active');
     return Array.isArray(data) ? data : [];
   },
 

@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Event, EventFormData } from '@/shared/domain/events/event.type';
-import { yearLevelOptions } from '@/config/filter';
+import {
+  activeYearLevelsQuery,
+  toYearLevelOption,
+  withSavedOptions,
+} from '@/features/super-admin/programs-year-levels';
 import { Checkbox } from '@/components/ui/checkbox';
 
 interface EventDialogProps {
@@ -37,6 +42,7 @@ export default function EventDialog({
   const [form, setForm] = useState<EventFormData>(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<EventFormData>>({});
+  const { data: yearLevels = [] } = useQuery(activeYearLevelsQuery);
 
   // Populate form when editing
   useEffect(() => {
@@ -54,6 +60,19 @@ export default function EventDialog({
   }, [open, mode, event]);
 
   if (!open) return null;
+
+  // Saved targets that were deactivated stay checked and labelled on edit.
+  const savedTargets =
+    mode === 'edit' && event
+      ? event.targetYearLevels.map((id, index) => ({
+          id,
+          name: event.targetYearLevelNames[index] ?? String(id),
+        }))
+      : [];
+  const yearLevelChoices = withSavedOptions(
+    yearLevels.map(toYearLevelOption),
+    savedTargets,
+  );
 
   const set =
     (field: keyof EventFormData) =>
@@ -183,23 +202,23 @@ export default function EventDialog({
           <div className="flex flex-col gap-1.5">
             <Label>Who is this event for?</Label>
             <div className="grid grid-cols-2 gap-2 rounded-md border border-input p-3">
-              {yearLevelOptions.map(({ value, label }) => (
+              {yearLevelChoices.map(({ id, name }) => (
                 <label
-                  key={value}
+                  key={id}
                   className="flex items-center gap-2 text-sm cursor-pointer select-none"
                 >
                   <Checkbox
-                    checked={form.targetYearLevels.includes(value)}
+                    checked={form.targetYearLevels.includes(id)}
                     onCheckedChange={(checked) =>
                       setForm((prev) => ({
                         ...prev,
                         targetYearLevels: checked
-                          ? [...prev.targetYearLevels, value]
-                          : prev.targetYearLevels.filter((v) => v !== value),
+                          ? [...prev.targetYearLevels, id]
+                          : prev.targetYearLevels.filter((v) => v !== id),
                       }))
                     }
                   />
-                  <span>{label}</span>
+                  <span>{name}</span>
                 </label>
               ))}
             </div>
@@ -209,7 +228,8 @@ export default function EventDialog({
                 : `Restricted to ${form.targetYearLevels
                     .map(
                       (v) =>
-                        yearLevelOptions.find((o) => o.value === v)?.label ?? v,
+                        yearLevelChoices.find((o) => o.id === v)?.name ??
+                        String(v),
                     )
                     .join(', ')}.`}
             </p>

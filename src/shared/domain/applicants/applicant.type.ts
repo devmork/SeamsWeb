@@ -13,7 +13,9 @@ export interface Applicant {
   email: string;
   schoolStudentId: string;
   yearLevel: string;
+  yearLevelId: number;
   course: string;
+  programId: number;
   photoUrl?: string | null;
   status: number;
 }

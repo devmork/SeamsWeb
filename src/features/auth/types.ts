@@ -46,8 +46,8 @@ export interface SignupData {
   email: string;
   suffix?: string;
   schoolStudentId: string;
-  yearLevel: string;
-  course: string;
+  yearLevelId: number;
+  programId: number;
 }
 
 export type PersonalInfoData = {
@@ -60,8 +60,8 @@ export type PersonalInfoData = {
 
 export type SchoolInfoData = {
   studentId: string;
-  yearLevel: string;
-  department: string;
+  yearLevelId: string;
+  programId: string;
 };
 
 /** Every application role, in display order. The single role-list source. */

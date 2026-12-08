@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Search, Users, Eye, Ban, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +23,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { Student } from '@/shared/domain/students';
-import { programOptions, yearLevelOptions } from '@/config/filter';
+import {
+  activeProgramsQuery,
+  activeYearLevelsQuery,
+  toProgramOption,
+  toYearLevelOption,
+  withSavedOptions,
+} from '@/features/super-admin/programs-year-levels';
 import {
   StudentDeactivateDialog,
   StudentDetailDialog,
@@ -70,9 +77,26 @@ export default function StudentList() {
 
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const { data: programs = [] } = useQuery(activeProgramsQuery);
+  const { data: yearLevels = [] } = useQuery(activeYearLevelsQuery);
+
   useEffect(() => {
     loadStudents();
   }, []);
+
+  // Deactivated values still on loaded students stay filterable.
+  const programFilterOptions = withSavedOptions(
+    programs.map(toProgramOption),
+    students.flatMap((s) =>
+      s.programId != null ? [{ id: s.programId, name: s.course }] : [],
+    ),
+  );
+  const yearLevelFilterOptions = withSavedOptions(
+    yearLevels.map(toYearLevelOption),
+    students.flatMap((s) =>
+      s.yearLevelId != null ? [{ id: s.yearLevelId, name: s.yearLevel }] : [],
+    ),
+  );
 
   const loadStudents = async () => {
     setIsLoading(true);
@@ -96,13 +120,15 @@ export default function StudentList() {
       (s.email ?? '').toLowerCase().includes(q);
 
     const matchesProgram =
-      filterProgram === 'all' || s.course === filterProgram;
+      filterProgram === 'all' || String(s.programId) === filterProgram;
+    const matchesYear =
+      filterYear === 'all' || String(s.yearLevelId) === filterYear;
     const matchesStatus =
       filterStatus === 'all' ||
       (filterStatus === '1' && s.status === 1) ||
       (filterStatus === '0' && s.status === 0);
 
-    return matchesSearch && matchesProgram && matchesStatus;
+    return matchesSearch && matchesProgram && matchesYear && matchesStatus;
   });
 
   return (
@@ -133,9 +159,9 @@ export default function StudentList() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Programs</SelectItem>
-                  {programOptions.map((prog) => (
-                    <SelectItem key={prog} value={prog}>
-                      {prog}
+                  {programFilterOptions.map(({ id, name }) => (
+                    <SelectItem key={id} value={String(id)}>
+                      {name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -148,9 +174,9 @@ export default function StudentList() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Year Levels</SelectItem>
-                  {yearLevelOptions.map(({ value, label }) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
+                  {yearLevelFilterOptions.map(({ id, name }) => (
+                    <SelectItem key={id} value={String(id)}>
+                      {name}
                     </SelectItem>
                   ))}
                 </SelectContent>

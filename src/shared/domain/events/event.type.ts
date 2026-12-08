@@ -3,12 +3,15 @@ export interface Event {
   title: string;
   startDate: string;
   endDate: string;
-  targetYearLevels: string[];
+  /** Year-level ids; empty means visible to all students. */
+  targetYearLevels: number[];
+  /** Index-aligned with `targetYearLevels`; keeps deactivated targets readable. */
+  targetYearLevelNames: string[];
 }
 
 export interface EventFormData {
   title: string;
   startDate: string;
   endDate: string;
-  targetYearLevels: string[];
+  targetYearLevels: number[];
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import AuthLayout from '@/shared/layouts/AuthLayout';
 import type {
@@ -32,6 +33,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { checkApplicationAvailability } from '@/shared/domain/applicants';
+import {
+  activeProgramsQuery,
+  activeYearLevelsQuery,
+} from '@/features/super-admin/programs-year-levels';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -248,6 +253,8 @@ function SchoolInfoStep({
 }) {
   const [form, setForm] = useState<SchoolInfoData>(data);
   const [submitted, setSubmitted] = useState(false);
+  const { data: programs = [] } = useQuery(activeProgramsQuery);
+  const { data: yearLevels = [] } = useQuery(activeYearLevelsQuery);
 
   const errors = {
     studentId: !form.studentId.trim()
@@ -255,8 +262,8 @@ function SchoolInfoStep({
       : !STUDENT_ID_PATTERN.test(form.studentId.trim())
         ? 'Student ID must follow the format 0000-0000.'
         : '',
-    department: !form.department ? 'Course is required.' : '',
-    yearLevel: !form.yearLevel ? 'Year level is required.' : '',
+    programId: !form.programId ? 'Course is required.' : '',
+    yearLevelId: !form.yearLevelId ? 'Year level is required.' : '',
   };
 
   const showError = (field: keyof typeof errors) => submitted && errors[field];
@@ -307,94 +314,68 @@ function SchoolInfoStep({
         )}
       </Field>
 
-      <Field data-invalid={showError('department') ? true : undefined}>
-        <FieldLabel htmlFor="department">
+      <Field data-invalid={showError('programId') ? true : undefined}>
+        <FieldLabel htmlFor="programId">
           Course{' '}
-          {submitted && errors.department && (
+          {submitted && errors.programId && (
             <span className="text-destructive">*</span>
           )}
         </FieldLabel>
         <Select
-          value={form.department}
-          onValueChange={(v) => setForm((p) => ({ ...p, department: v ?? '' }))}
+          value={form.programId}
+          onValueChange={(v) => setForm((p) => ({ ...p, programId: v ?? '' }))}
         >
           <SelectTrigger
-            id="department"
+            id="programId"
             className="w-full"
-            aria-invalid={showError('department') ? true : undefined}
+            aria-invalid={showError('programId') ? true : undefined}
           >
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="BSIT">
-              Bachelor of Science in Information Technology
-            </SelectItem>
-            <SelectItem value="BSN">Bachelor of Science in Nursing</SelectItem>
-            <SelectItem value="BSMT">
-              Bachelor of Science in Medical Technology
-            </SelectItem>
-            <SelectItem value="BSHM">
-              Bachelor of Science in Hospitality Management
-            </SelectItem>
-            <SelectItem value="BSP">Bachelor of Science in Pharmacy</SelectItem>
-            <SelectItem value="BSES">
-              Bachelor of Science in Education
-            </SelectItem>
-            <SelectItem value="BSBA">
-              Bachelor of Science in Business Accountancy
-            </SelectItem>
-            <SelectItem value="BSRT">
-              Bachelor of Science in Radiologic Technology
-            </SelectItem>
-            <SelectItem value="BSPT">
-              Bachelor of Science in Physical Therapy
-            </SelectItem>
-            <SelectItem value="BSM">
-              Bachelor of Science in Midwifery
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        {showError('department') && (
-          <FieldDescription className="text-destructive">
-            {errors.department}
-          </FieldDescription>
-        )}
-      </Field>
-
-      <Field data-invalid={showError('yearLevel') ? true : undefined}>
-        <FieldLabel htmlFor="yearLevel">
-          Year level{' '}
-          {submitted && errors.yearLevel && (
-            <span className="text-destructive">*</span>
-          )}
-        </FieldLabel>
-        <Select
-          value={form.yearLevel}
-          onValueChange={(v) => setForm((p) => ({ ...p, yearLevel: v ?? '' }))}
-        >
-          <SelectTrigger
-            id="yearLevel"
-            className="w-full"
-            aria-invalid={showError('yearLevel') ? true : undefined}
-          >
-            <SelectValue placeholder="Select" />
-          </SelectTrigger>
-          <SelectContent>
-            {[
-              { label: '1st Year', value: '1' },
-              { label: '2nd Year', value: '2' },
-              { label: '3rd Year', value: '3' },
-              { label: '4th Year', value: '4' },
-            ].map((y) => (
-              <SelectItem key={y.value} value={y.value}>
-                {y.label}
+            {programs.map((program) => (
+              <SelectItem key={program.programId} value={String(program.programId)}>
+                {program.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        {showError('yearLevel') && (
+        {showError('programId') && (
           <FieldDescription className="text-destructive">
-            {errors.yearLevel}
+            {errors.programId}
+          </FieldDescription>
+        )}
+      </Field>
+
+      <Field data-invalid={showError('yearLevelId') ? true : undefined}>
+        <FieldLabel htmlFor="yearLevelId">
+          Year level{' '}
+          {submitted && errors.yearLevelId && (
+            <span className="text-destructive">*</span>
+          )}
+        </FieldLabel>
+        <Select
+          value={form.yearLevelId}
+          onValueChange={(v) => setForm((p) => ({ ...p, yearLevelId: v ?? '' }))}
+        >
+          <SelectTrigger
+            id="yearLevelId"
+            className="w-full"
+            aria-invalid={showError('yearLevelId') ? true : undefined}
+          >
+            <SelectValue placeholder="Select" />
+          </SelectTrigger>
+          <SelectContent>
+            {yearLevels.map((yearLevel) => (
+              <SelectItem key={yearLevel.yearLevelId} value={String(yearLevel.yearLevelId)}>
+                {yearLevel.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {showError('yearLevelId') && (
+          <FieldDescription className="text-destructive">
+            {errors.yearLevelId}
           </FieldDescription>
         )}
       </Field>
@@ -435,6 +416,14 @@ function ReviewStep({
 }) {
   const [certified, setCertified] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const { data: programs = [] } = useQuery(activeProgramsQuery);
+  const { data: yearLevels = [] } = useQuery(activeYearLevelsQuery);
+
+  const programName =
+    programs.find((p) => String(p.programId) === school.programId)?.name ?? '';
+  const yearLabel =
+    yearLevels.find((y) => String(y.yearLevelId) === school.yearLevelId)?.name ??
+    '';
 
   const fullName = [
     personal.firstName,
@@ -444,18 +433,6 @@ function ReviewStep({
   ]
     .filter(Boolean)
     .join(' ');
-
-  const yearLabel = school.yearLevel
-    ? `${school.yearLevel}${
-        school.yearLevel === '1'
-          ? 'st'
-          : school.yearLevel === '2'
-            ? 'nd'
-            : school.yearLevel === '3'
-              ? 'rd'
-              : 'th'
-      } Year`
-    : '';
 
   const handleConfirm = () => {
     setSubmitted(true);
@@ -488,7 +465,7 @@ function ReviewStep({
 
           <div className="flex items-start gap-3 text-sm">
             <GraduationCap className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <span className="font-medium">{school.department}</span>
+            <span className="font-medium">{programName}</span>
           </div>
 
           <div className="flex items-start gap-3 text-sm">
@@ -565,8 +542,8 @@ export default function SignupForm() {
   });
   const [school, setSchool] = useState<SchoolInfoData>({
     studentId: '',
-    yearLevel: '',
-    department: '',
+    yearLevelId: '',
+    programId: '',
   });
 
   const clearAlert = () => {
@@ -619,8 +596,8 @@ export default function SignupForm() {
           personal.suffix === 'none' ? undefined : personal.suffix || undefined,
         email: personal.email.toLowerCase(),
         schoolStudentId: school.studentId,
-        yearLevel: school.yearLevel,
-        course: school.department,
+        yearLevelId: Number(school.yearLevelId),
+        programId: Number(school.programId),
       };
       await signUp(payload);
       navigate({ to: '/verify', search: { email: personal.email } });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { X, Loader2, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { programOptions, yearLevelOptions } from '@/config/filter';
+import {
+  activeProgramsQuery,
+  activeYearLevelsQuery,
+  toProgramOption,
+  toYearLevelOption,
+  withSavedOptions,
+} from '@/features/super-admin/programs-year-levels';
 import type {
   Student,
   StudentRequest,
@@ -52,8 +59,8 @@ function toRequest(student: Student): StudentRequest {
     lastName: student.lastName,
     suffix: student.suffix,
     schoolStudentId: student.schoolStudentId,
-    yearLevel: student.yearLevel,
-    course: student.course,
+    yearLevelId: student.yearLevelId ?? undefined,
+    programId: student.programId ?? undefined,
     photoUrl: student.photoUrl,
   };
 }
@@ -67,8 +74,23 @@ export default function StudentDetailDialog({
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [form, setForm] = useState<StudentRequest | null>(null);
+  const { data: programs = [] } = useQuery(activeProgramsQuery);
+  const { data: yearLevels = [] } = useQuery(activeYearLevelsQuery);
 
   if (!open || !student) return null;
+
+  const programChoices = withSavedOptions(
+    programs.map(toProgramOption),
+    student.programId != null
+      ? [{ id: student.programId, name: student.course }]
+      : [],
+  );
+  const yearLevelChoices = withSavedOptions(
+    yearLevels.map(toYearLevelOption),
+    student.yearLevelId != null
+      ? [{ id: student.yearLevelId, name: student.yearLevel }]
+      : [],
+  );
 
   // Initialize form when entering edit mode
   const startEditing = () => {
@@ -268,16 +290,18 @@ export default function StudentDetailDialog({
                 </Label>
                 {isEditing ? (
                   <Select
-                    value={form?.course ?? ''}
-                    onValueChange={(v) => update({ course: v ?? undefined })}
+                    value={String(form?.programId ?? '')}
+                    onValueChange={(v) =>
+                      update({ programId: v ? Number(v) : undefined })
+                    }
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select program" />
                     </SelectTrigger>
                     <SelectContent>
-                      {programOptions.map((prog) => (
-                        <SelectItem key={prog} value={prog}>
-                          {prog}
+                      {programChoices.map(({ id, name }) => (
+                        <SelectItem key={id} value={String(id)}>
+                          {name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -292,16 +316,18 @@ export default function StudentDetailDialog({
                 </Label>
                 {isEditing ? (
                   <Select
-                    value={String(form?.yearLevel ?? '')}
-                    onValueChange={(v) => update({ yearLevel: v ?? undefined })}
+                    value={String(form?.yearLevelId ?? '')}
+                    onValueChange={(v) =>
+                      update({ yearLevelId: v ? Number(v) : undefined })
+                    }
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select year level" />
                     </SelectTrigger>
                     <SelectContent>
-                      {yearLevelOptions.map(({ value, label }) => (
-                        <SelectItem key={value} value={value}>
-                          {label}
+                      {yearLevelChoices.map(({ id, name }) => (
+                        <SelectItem key={id} value={String(id)}>
+                          {name}
                         </SelectItem>
                       ))}
                     </SelectContent>

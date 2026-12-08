@@ -7,9 +7,12 @@ export interface Student {
   suffix?: string;
   email: string;
   schoolStudentId: string;
-  /** Backend `YearLevel` is a free string (`"1"` … `"4"`). */
+  /** Display name of the saved year level. */
   yearLevel: string;
+  yearLevelId: number | null;
+  /** Display name of the saved program. */
   course: string;
+  programId: number | null;
   photoUrl?: string;
   status: number;
 }
@@ -21,8 +24,8 @@ export interface StudentRequest {
   lastName: string;
   suffix?: string;
   schoolStudentId: string;
-  yearLevel: string;
-  course: string;
+  yearLevelId?: number;
+  programId?: number;
   photoUrl?: string;
   status?: number;
 }
