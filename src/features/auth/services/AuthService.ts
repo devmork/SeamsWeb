@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import { useAuthStore } from '../Stores/AuthStore';
 import { normalizeRole } from '../types';
+import { isActiveAccessToken } from '../authToken';
 
 export const signUp = async (data: SignupData): Promise<SignupResponse> => {
   const response = await api.post<SignupResponse>(
@@ -36,9 +37,14 @@ export const logIn = async (data: LoginData): Promise<AuthResponse> => {
     skipBearer: true,
   });
   const { accessToken, expiresAt } = response.data;
+  if (!isActiveAccessToken(accessToken, expiresAt)) {
+    useAuthStore.getState().clearAuth();
+    throw new Error('Invalid authentication response');
+  }
+
   useAuthStore.getState().setTokens({
-    accessToken: accessToken ?? null,
-    expiresAt: expiresAt ?? null,
+    accessToken,
+    expiresAt,
   });
   return response.data;
 };
@@ -68,7 +74,7 @@ export const validatePersistedAuth = (): Promise<boolean> => {
   if (authValidationPromise) return authValidationPromise;
 
   const state = useAuthStore.getState();
-  if (!state.isAuthenticated()) {
+  if (!state.user || !isActiveAccessToken(state.accessToken, state.expiresAt)) {
     state.clearAuth();
     validatedAccessToken = null;
     return Promise.resolve(false);
