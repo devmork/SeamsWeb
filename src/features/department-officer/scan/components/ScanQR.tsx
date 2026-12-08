@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/select';
 import { getAllEvents } from '@/shared/domain/events/services/EventService';
 import type { Event } from '@/shared/domain/events/event.type';
+import { getEventEndDateStatus } from '@/shared/domain/events/event-date';
 import { attendanceService } from '@/shared/domain/attendances';
 import type { Attendance } from '@/shared/domain/attendances';
 import type { AttendanceQrResponse } from '@/shared/domain/attendances';
@@ -56,22 +57,6 @@ function formatTime(dateStr: string): string {
 
 function formatSessionLabel(session: Attendance): string {
   return `${session.title} — ${formatDate(session.date)}, ${formatTime(session.startTime)}`;
-}
-
-function parseLocalDay(iso: string, addDays = 0): number | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
-  if (!match) return null;
-  const [, year, month, day] = match;
-  return new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day) + addDays,
-  ).getTime();
-}
-
-function hasEventEnded(event: Event, now: number): boolean {
-  const endDayExclusive = parseLocalDay(event.endDate, 1);
-  return endDayExclusive !== null && now >= endDayExclusive;
 }
 
 function hasSessionEnded(session: Attendance, now: number): boolean {
@@ -124,14 +109,18 @@ export default function ScanQR() {
   );
 
   const hasActiveEventSelection =
-    selectedEvent !== null && !hasEventEnded(selectedEvent, now);
+    selectedEvent !== null &&
+    getEventEndDateStatus(selectedEvent.endDate, now) !== 'ended';
   const hasActiveSessionSelection =
     hasActiveEventSelection &&
     selectedAttendance !== null &&
     !hasSessionEnded(selectedAttendance, now);
 
   const availableEvents = useMemo(
-    () => events.filter((event) => !hasEventEnded(event, now)),
+    () =>
+      events.filter(
+        (event) => getEventEndDateStatus(event.endDate, now) !== 'ended',
+      ),
     [events, now],
   );
 
@@ -158,7 +147,10 @@ export default function ScanQR() {
   // Clear a selection as soon as its local display window ends. The clock
   // interval above is shared by both selector filters and these boundaries.
   useEffect(() => {
-    if (selectedEvent && hasEventEnded(selectedEvent, now)) {
+    if (
+      selectedEvent &&
+      getEventEndDateStatus(selectedEvent.endDate, now) === 'ended'
+    ) {
       setSelectedEventId('');
       setSelectedAttendanceId('');
       setIsPaused(false);
@@ -269,7 +261,7 @@ export default function ScanQR() {
         qrRequestRef.current !== requestId ||
         selectedAttendanceId !== String(attendanceId) ||
         !selectedEvent ||
-        hasEventEnded(selectedEvent, Date.now()) ||
+        getEventEndDateStatus(selectedEvent.endDate, Date.now()) === 'ended' ||
         !selectedAttendance ||
         hasSessionEnded(selectedAttendance, Date.now())
       ) {

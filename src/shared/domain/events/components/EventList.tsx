@@ -21,6 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import type { Event, EventFormData } from '@/shared/domain/events/event.type';
+import { getEventEndDateStatus } from '@/shared/domain/events/event-date';
 import {
   getAllEvents,
   createEvent,
@@ -91,26 +92,25 @@ function getEventStatus(
     if (statuses.length > 0) return 'ended';
   }
   const startDay = parseLocalDay(event.startDate);
-  const endDayExclusive = parseLocalDay(event.endDate, 1);
-  if (startDay === null || endDayExclusive === null) return null;
+  const endStatus = getEventEndDateStatus(event.endDate, now);
+  if (startDay === null || endStatus === null) return null;
   if (now < startDay) return 'upcoming';
-  if (now < endDayExclusive) return 'ongoing';
+  if (endStatus === 'active') return 'ongoing';
   return 'ended';
 }
 
-function parseLocalDay(iso: string, addDays = 0): number | null {
+function parseLocalDay(iso: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
   if (!match) return null;
   const [, y, m, d] = match;
-  return new Date(Number(y), Number(m) - 1, Number(d) + addDays).getTime();
+  return new Date(Number(y), Number(m) - 1, Number(d)).getTime();
 }
 
 function canAddSession(
   event: Pick<Event, 'endDate'>,
   now: number,
 ): boolean {
-  const endDayExclusive = parseLocalDay(event.endDate, 1);
-  return endDayExclusive !== null && now < endDayExclusive;
+  return getEventEndDateStatus(event.endDate, now) === 'active';
 }
 
 /** Badge classes match `sessionVisual` in the student attendance page. */
