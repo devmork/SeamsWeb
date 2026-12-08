@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FileUser,
   GraduationCap,
+  Layers,
   LayoutDashboard,
   ScanQrCode,
   ShieldCheck,
@@ -31,6 +32,7 @@ export const navigationData = {
       { name: 'Students', url: '/super-admin/students', icon: Users },
       { name: 'Departments', url: '/super-admin/departments', icon: Building2 },
       { name: 'Programs', url: '/super-admin/programs', icon: GraduationCap },
+      { name: 'Year levels', url: '/super-admin/year-levels', icon: Layers },
       { name: 'Accounts', url: '/super-admin/accounts', icon: UserCog },
     ],
     // Department admin console: events + attendance reports; can add officers.

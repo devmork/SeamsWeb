@@ -6,4 +6,6 @@ export { programYearLevelService } from './services/programYearLevelService';
 
 export * from './pickers';
 
-export { default as ProgramYearLevelManagement } from './components/ProgramYearLevelManagement';
+export { default as ProgramList } from './components/ProgramList';
+
+export { default as YearLevelList } from './components/YearLevelList';
