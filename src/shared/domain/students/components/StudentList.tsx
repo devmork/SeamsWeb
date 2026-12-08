@@ -5,14 +5,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -136,8 +129,8 @@ export default function StudentList() {
       {/* Table Card */}
       <Card className="border border-border">
         <CardHeader className="pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="relative w-full sm:w-72">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="relative w-full xl:w-72 xl:shrink-0">
               <Search
                 size={15}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60"
@@ -151,10 +144,10 @@ export default function StudentList() {
             </div>
 
             {/* Filters */}
-            <div className="flex flex-wrap gap-3 w-full lg:w-auto">
+            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 xl:flex xl:w-auto xl:shrink-0">
               {/* Program Filter */}
               <Select value={filterProgram} onValueChange={(v) => setFilterProgram(v ?? 'all')}>
-                <SelectTrigger className="w-full sm:w-42.5">
+                <SelectTrigger className="w-full xl:w-40">
                   <SelectValue placeholder="All Programs" />
                 </SelectTrigger>
                 <SelectContent>
@@ -169,7 +162,7 @@ export default function StudentList() {
 
               {/* Year Level Filter */}
               <Select value={filterYear} onValueChange={(v) => setFilterYear(v ?? 'all')}>
-                <SelectTrigger className="w-full sm:w-40">
+                <SelectTrigger className="w-full xl:w-40">
                   <SelectValue placeholder="All Year Levels" />
                 </SelectTrigger>
                 <SelectContent>
@@ -184,7 +177,7 @@ export default function StudentList() {
 
               {/* Status Filter */}
               <Select value={filterStatus} onValueChange={(v) => setFilterStatus(v ?? 'all')}>
-                <SelectTrigger className="w-full sm:w-37.5">
+                <SelectTrigger className="w-full xl:w-40">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -231,114 +224,97 @@ export default function StudentList() {
               <p className="text-muted-foreground">No students match your search.</p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="pl-6 w-12">#</TableHead>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Student ID</TableHead>
-                  <TableHead>Program</TableHead>
-                  <TableHead>Year Level</TableHead>
-                  <TableHead>Email</TableHead>
-                  {/* <TableHead>Status</TableHead> */}
-                  <TableHead className="text-center pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((student, index) => (
-                  <TableRow key={student.studentId} className="group">
-                    {/* Row # */}
-                    <TableCell className="pl-6 text-muted-foreground/60 text-xs">
-                      {index + 1}
-                    </TableCell>
-
-                    {/* Student Name + Avatar */}
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar>
-                          <AvatarFallback className="bg-muted text-muted-foreground">
-                            {getInitials(student)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="font-medium text-foreground whitespace-nowrap">
-                          {getFullName(student)}
-                        </span>
-                      </div>
-                    </TableCell>
-
-                    {/* Student ID */}
-                    <TableCell>
-                      <span className="font-mono text-sm text-foreground/70 bg-muted px-2 py-0.5 rounded">
-                        {student.schoolStudentId}
+            <ResponsiveTable
+              ariaLabel="Students"
+              framed={false}
+              items={filtered}
+              rowKey={(student) => student.studentId}
+              minWidth="960px"
+              columns={[
+                {
+                  id: 'index',
+                  header: '#',
+                  mobileHidden: true,
+                  className: 'text-xs text-muted-foreground/60',
+                  cell: (_student, index) => index + 1,
+                },
+                {
+                  id: 'student',
+                  header: 'Student',
+                  primary: true,
+                  cell: (student) => (
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar className="shrink-0">
+                        <AvatarFallback className="bg-muted text-muted-foreground">
+                          {getInitials(student)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="font-medium break-words text-foreground">
+                        {getFullName(student)}
                       </span>
-                    </TableCell>
-
-                    {/* Program */}
-                    <TableCell className="text-foreground/70 max-w-45">
-                      <span className="truncate block">{student.course}</span>
-                    </TableCell>
-
-                    {/* Year Level */}
-                    <TableCell>
-                      <Badge
-                        variant="outline"
-                        className="text-xs whitespace-nowrap"
-                      >
-                        {student.yearLevel}
-                      </Badge>
-                    </TableCell>
-
-                    <TableCell className="text-foreground/70 max-w-45">
-                      <span className="truncate block">{student.email}</span>
-                    </TableCell>
-
-                    {/* Status */}
-                    {/* <TableCell>
-                      <Badge
-                        className={
-                          student.status === 1
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30'
-                            : 'bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30'
-                        }
-                      >
-                        {student.status === 1 ? '● Active' : '● Inactive'}
-                      </Badge>
-                    </TableCell> */}
-
-                    {/* Actions */}
-                    <TableCell className="pr-6 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={false}
-                          onClick={() =>
-                            setDetailDialog({ open: true, student })
-                          }
-                          className="h-8 px-3 border-primary/30 text-primary hover:bg-muted hover:border-primary hover:text-foreground flex items-center gap-1.5"
-                        >
-                          <Eye size={13} />
-                          View
-                        </Button>
-                        {student.status === 1 && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              setDeactivateDialog({ open: true, student })
-                            }
-                            className="h-8 px-3 border-orange-500/30 text-orange-700 hover:bg-orange-50 hover:border-orange-500 hover:text-orange-700 flex items-center gap-1.5"
-                          >
-                            <Ban size={13} />
-                            Deactivate
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    </div>
+                  ),
+                },
+                {
+                  id: 'studentId',
+                  header: 'Student ID',
+                  cell: (student) => (
+                    <span className="rounded bg-muted px-2 py-0.5 font-mono text-sm text-foreground/70">
+                      {student.schoolStudentId}
+                    </span>
+                  ),
+                },
+                {
+                  id: 'program',
+                  header: 'Program',
+                  className: 'max-w-45 text-foreground/70',
+                  cell: (student) => (
+                    <span className="block truncate">{student.course}</span>
+                  ),
+                },
+                {
+                  id: 'yearLevel',
+                  header: 'Year Level',
+                  cell: (student) => (
+                    <Badge variant="outline" className="text-xs whitespace-nowrap">
+                      {student.yearLevel}
+                    </Badge>
+                  ),
+                },
+                {
+                  id: 'email',
+                  header: 'Email',
+                  className: 'max-w-45 text-foreground/70',
+                  cell: (student) => (
+                    <span className="block truncate">{student.email}</span>
+                  ),
+                },
+              ]}
+              actions={(student) => (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDetailDialog({ open: true, student })}
+                    className="flex h-8 items-center gap-1.5 border-primary/30 px-3 text-primary hover:border-primary hover:bg-muted hover:text-foreground">
+                    <Eye size={13} />
+                    View
+                  </Button>
+                  {student.status === 1 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setDeactivateDialog({ open: true, student })
+                      }
+                      className="flex h-8 items-center gap-1.5 border-orange-500/30 px-3 text-orange-700 hover:border-orange-500 hover:bg-orange-50 hover:text-orange-700">
+                      <Ban size={13} />
+                      Deactivate
+                    </Button>
+                  )}
+                </>
+              )}
+            />
           )}
 
           {/* Footer count */}

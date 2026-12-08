@@ -6,14 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import { errorMessage } from '@/lib/errorMessage';
 import { programYearLevelKeys } from '../queryKeys';
 import { programYearLevelService } from '../services/programYearLevelService';
@@ -92,63 +85,63 @@ export default function ProgramList() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="pl-6">Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {programs.map((program) => {
-                  const isPendingRow =
-                    statusMutation.isPending &&
-                    statusMutation.variables?.program.programId === program.programId;
-                  return (
-                    <TableRow key={program.programId}>
-                      <TableCell className="pl-6 font-medium text-foreground">
-                        {program.name}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={program.isDeactivated ? 'secondary' : 'success'}>
-                          {program.isDeactivated ? 'Deactivated' : 'Active'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="pr-6">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openRename(program)}
-                          >
-                            <Pencil className="size-3.5" />
-                            Rename
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={isPendingRow}
-                            onClick={() =>
-                              statusMutation.mutate({
-                                program,
-                                isActive: program.isDeactivated,
-                              })
-                            }
-                          >
-                            {program.isDeactivated ? 'Reactivate' : 'Deactivate'}
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <ResponsiveTable
+          ariaLabel="Programs"
+          items={programs}
+          rowKey={(program) => program.programId}
+          minWidth="520px"
+          columns={[
+            {
+              id: 'name',
+              header: 'Name',
+              primary: true,
+              cell: (program) => (
+                <span className="font-medium text-foreground">
+                  {program.name}
+                </span>
+              ),
+            },
+            {
+              id: 'status',
+              header: 'Status',
+              cell: (program) => (
+                <Badge
+                  variant={program.isDeactivated ? 'secondary' : 'success'}>
+                  {program.isDeactivated ? 'Deactivated' : 'Active'}
+                </Badge>
+              ),
+            },
+          ]}
+          actions={(program) => {
+            const isPendingRow =
+              statusMutation.isPending &&
+              statusMutation.variables?.program.programId ===
+                program.programId;
+            return (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openRename(program)}>
+                  <Pencil className="size-3.5" />
+                  Rename
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isPendingRow}
+                  onClick={() =>
+                    statusMutation.mutate({
+                      program,
+                      isActive: program.isDeactivated,
+                    })
+                  }>
+                  {program.isDeactivated ? 'Reactivate' : 'Deactivate'}
+                </Button>
+              </>
+            );
+          }}
+        />
       )}
 
       <ProgramDialog

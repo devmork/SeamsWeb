@@ -5,14 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import { departmentService } from '../services/departmentService';
 import type { ManagedDepartment } from '../types';
 import CreateDepartmentDialog from './CreateDepartmentDialog';
@@ -103,66 +96,68 @@ export default function DepartmentManagement() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="pl-6">Department</TableHead>
-                  <TableHead>Admin</TableHead>
-                  <TableHead>Officers</TableHead>
-                  <TableHead>Events</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right pr-6">State</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {departments.map((department) => (
-                  <TableRow key={department.departmentId}>
-                    <TableCell className="pl-6">
-                      <div className="font-medium text-foreground">
-                        {department.name}
-                      </div>
-                      {department.description && (
-                        <div className="text-xs text-muted-foreground">
-                          {department.description}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-foreground/70 text-xs">
-                      {department.adminEmail ?? '—'}
-                    </TableCell>
-                    <TableCell className="tabular-nums text-foreground/70">
-                      {department.officerCount}
-                    </TableCell>
-                    <TableCell className="tabular-nums text-foreground/70">
-                      {department.eventCount}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          department.status === 1 ? 'success' : 'secondary'
-                        }
-                      >
-                        {department.status === 1 ? 'Active' : 'Inactive'}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="pr-6 text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={pendingId === department.departmentId}
-                        onClick={() => void handleToggle(department)}
-                      >
-                        {department.status === 1 ? 'Deactivate' : 'Activate'}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <ResponsiveTable
+          ariaLabel="Departments"
+          items={departments}
+          rowKey={(department) => department.departmentId}
+          minWidth="720px"
+          columns={[
+            {
+              id: 'department',
+              header: 'Department',
+              primary: true,
+              cell: (department) => (
+                <>
+                  <div className="font-medium text-foreground">
+                    {department.name}
+                  </div>
+                  {department.description ? (
+                    <div className="text-xs text-muted-foreground">
+                      {department.description}
+                    </div>
+                  ) : null}
+                </>
+              ),
+            },
+            {
+              id: 'admin',
+              header: 'Admin',
+              className: 'text-xs text-foreground/70',
+              cell: (department) => department.adminEmail ?? '—',
+            },
+            {
+              id: 'officers',
+              header: 'Officers',
+              className: 'tabular-nums text-foreground/70',
+              cell: (department) => department.officerCount,
+            },
+            {
+              id: 'events',
+              header: 'Events',
+              className: 'tabular-nums text-foreground/70',
+              cell: (department) => department.eventCount,
+            },
+            {
+              id: 'status',
+              header: 'Status',
+              cell: (department) => (
+                <Badge
+                  variant={department.status === 1 ? 'success' : 'secondary'}>
+                  {department.status === 1 ? 'Active' : 'Inactive'}
+                </Badge>
+              ),
+            },
+          ]}
+          actions={(department) => (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={pendingId === department.departmentId}
+              onClick={() => void handleToggle(department)}>
+              {department.status === 1 ? 'Deactivate' : 'Activate'}
+            </Button>
+          )}
+        />
       )}
 
       <CreateDepartmentDialog

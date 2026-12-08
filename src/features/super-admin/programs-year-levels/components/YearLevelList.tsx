@@ -6,14 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import { errorMessage } from '@/lib/errorMessage';
 import { programYearLevelKeys } from '../queryKeys';
 import { programYearLevelService } from '../services/programYearLevelService';
@@ -97,67 +90,70 @@ export default function YearLevelList() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="pl-6">Sort order</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {yearLevels.map((yearLevel) => {
-                  const isPendingRow =
-                    statusMutation.isPending &&
-                    statusMutation.variables?.yearLevel.yearLevelId === yearLevel.yearLevelId;
-                  return (
-                    <TableRow key={yearLevel.yearLevelId}>
-                      <TableCell className="pl-6 tabular-nums text-foreground/70">
-                        {yearLevel.sortOrder}
-                      </TableCell>
-                      <TableCell className="font-medium text-foreground">
-                        {yearLevel.name}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={yearLevel.isDeactivated ? 'secondary' : 'success'}>
-                          {yearLevel.isDeactivated ? 'Deactivated' : 'Active'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="pr-6">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openEdit(yearLevel)}
-                          >
-                            <Pencil className="size-3.5" />
-                            Edit
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={isPendingRow}
-                            onClick={() =>
-                              statusMutation.mutate({
-                                yearLevel,
-                                isActive: yearLevel.isDeactivated,
-                              })
-                            }
-                          >
-                            {yearLevel.isDeactivated ? 'Reactivate' : 'Deactivate'}
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <ResponsiveTable
+          ariaLabel="Year levels"
+          items={yearLevels}
+          rowKey={(yearLevel) => yearLevel.yearLevelId}
+          minWidth="560px"
+          columns={[
+            {
+              id: 'sortOrder',
+              header: 'Sort order',
+              mobileHidden: true,
+              className: 'tabular-nums text-foreground/70',
+              cell: (yearLevel) => yearLevel.sortOrder,
+            },
+            {
+              id: 'name',
+              header: 'Name',
+              primary: true,
+              cell: (yearLevel) => (
+                <span className="font-medium text-foreground">
+                  {yearLevel.name}
+                </span>
+              ),
+            },
+            {
+              id: 'status',
+              header: 'Status',
+              cell: (yearLevel) => (
+                <Badge
+                  variant={yearLevel.isDeactivated ? 'secondary' : 'success'}>
+                  {yearLevel.isDeactivated ? 'Deactivated' : 'Active'}
+                </Badge>
+              ),
+            },
+          ]}
+          actions={(yearLevel) => {
+            const isPendingRow =
+              statusMutation.isPending &&
+              statusMutation.variables?.yearLevel.yearLevelId ===
+                yearLevel.yearLevelId;
+            return (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openEdit(yearLevel)}>
+                  <Pencil className="size-3.5" />
+                  Edit
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isPendingRow}
+                  onClick={() =>
+                    statusMutation.mutate({
+                      yearLevel,
+                      isActive: yearLevel.isDeactivated,
+                    })
+                  }>
+                  {yearLevel.isDeactivated ? 'Reactivate' : 'Deactivate'}
+                </Button>
+              </>
+            );
+          }}
+        />
       )}
 
       <YearLevelDialog

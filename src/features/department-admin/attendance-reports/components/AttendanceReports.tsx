@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Search } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import { attendanceRecordService } from '@/features/department-officer/scan/services/AttendanceRecordService';
 import type { AttendanceRecordResponse } from '@/features/department-officer/scan/attendance-record.types';
 import { attendanceService } from '@/shared/domain/attendances';
@@ -30,6 +33,7 @@ export default function AttendanceReports() {
   const [sessions, setSessions] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -55,13 +59,28 @@ export default function AttendanceReports() {
 
   const ordered = [...records].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 
+  const filtered = ordered.filter((record) => {
+    const q = query.trim().toLowerCase();
+    return (
+      !q ||
+      record.fullName.toLowerCase().includes(q) ||
+      sessionTitle(record.attendanceID).toLowerCase().includes(q) ||
+      (STATUS_LABEL[record.status] ?? '').toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="flex flex-1 flex-col gap-4 py-6">
-      <div>
-        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Attendance Reports</h1>
-        <p className="text-sm text-muted-foreground">
-          Scan history across all attendance sessions.
-        </p>
+      <div className="relative w-full sm:w-72">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/60" />
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by student or session…"
+          aria-label="Search attendance records"
+          className="pl-9"
+        />
       </div>
 
       {error ? (
@@ -79,45 +98,55 @@ export default function AttendanceReports() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              {records.length} record{records.length !== 1 ? 's' : ''}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="border-b border-border bg-muted">
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Session
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Student
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Time
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {ordered.map((record) => (
-                  <tr key={record.recordID} className="border-b border-border last:border-0">
-                    <td className="px-6 py-3 text-foreground">{sessionTitle(record.attendanceID)}</td>
-                    <td className="px-6 py-3 text-foreground">{record.fullName}</td>
-                    <td className="px-6 py-3 text-foreground">{STATUS_LABEL[record.status] ?? record.status}</td>
-                    <td className="px-6 py-3 text-right text-xs text-muted-foreground">
-                      {formatDate(record.timestamp)} · {formatTime(record.timestamp)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+        <ResponsiveTable
+          ariaLabel="Attendance records"
+          items={filtered}
+          rowKey={(record) => record.recordID}
+          minWidth="640px"
+          emptyState={
+            <Card>
+              <CardContent className="px-6 py-12 text-center text-sm text-muted-foreground">
+                No records match your search.
+              </CardContent>
+            </Card>
+          }
+          pagination={
+            <p className="text-right text-xs text-muted-foreground/60">
+              {filtered.length} record{filtered.length !== 1 ? 's' : ''}
+              {query.trim() ? ` of ${records.length}` : ''}
+            </p>
+          }
+          columns={[
+            {
+              id: 'session',
+              header: 'Session',
+              cell: (record) => sessionTitle(record.attendanceID),
+            },
+            {
+              id: 'student',
+              header: 'Student',
+              primary: true,
+              cell: (record) => (
+                <span className="font-medium text-foreground">
+                  {record.fullName}
+                </span>
+              ),
+            },
+            {
+              id: 'status',
+              header: 'Status',
+              cell: (record) => STATUS_LABEL[record.status] ?? record.status,
+            },
+            {
+              id: 'time',
+              header: 'Time',
+              className: 'text-right text-xs text-muted-foreground',
+              headerClassName: 'text-right',
+              cell: (record) =>
+                `${formatDate(record.timestamp)} · ${formatTime(record.timestamp)}`,
+            },
+          ]}
+        />
       )}
     </div>
   );

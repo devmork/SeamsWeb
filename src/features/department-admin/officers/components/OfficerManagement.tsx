@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, ShieldCheck } from 'lucide-react';
+import { Plus, Search, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -14,15 +14,9 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import { errorMessage } from '@/lib/errorMessage';
 import { officerService } from '../services/officerService';
 import { officerInitials, officerName, type ManagedOfficer } from '../types';
@@ -36,6 +30,7 @@ export default function OfficerManagement() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [officerToRemove, setOfficerToRemove] =
     useState<ManagedOfficer | null>(null);
+  const [query, setQuery] = useState('');
 
   const load = async () => {
     setError(null);
@@ -71,18 +66,31 @@ export default function OfficerManagement() {
     }
   };
 
+  const filteredOfficers = officers.filter((officer) => {
+    const q = query.trim().toLowerCase();
+    return (
+      !q ||
+      officerName(officer).toLowerCase().includes(q) ||
+      (officer.email ?? '').toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="flex-1 min-w-0">
       <div className="pb-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-foreground">Officers</h1>
-            <p className="text-sm text-muted-foreground">
-              Officers display the QR codes for your sessions and watch the live
-              scan feed.
-            </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground/60" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search officers…"
+              aria-label="Search officers"
+              className="pl-9"
+            />
           </div>
-          <Button onClick={() => setIsCreateOpen(true)}>
+          <Button className="shrink-0" onClick={() => setIsCreateOpen(true)}>
             <Plus className="size-4" />
             Invite officer
           </Button>
@@ -117,50 +125,53 @@ export default function OfficerManagement() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="pl-6">Officer</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {officers.map((officer) => (
-                  <TableRow key={officer.userId}>
-                    <TableCell className="pl-6">
-                      <div className="flex items-center gap-3">
-                        <Avatar>
-                          <AvatarFallback className="bg-muted text-muted-foreground">
-                            {officerInitials(officer)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="font-medium text-foreground whitespace-nowrap">
-                          {officerName(officer)}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-foreground/70 text-xs">
-                      {officer.email ?? '—'}
-                    </TableCell>
-                    <TableCell className="pr-6 text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={pendingId === officer.userId}
-                        onClick={() => setOfficerToRemove(officer)}
-                      >
-                        Remove
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <ResponsiveTable
+          ariaLabel="Officers"
+          items={filteredOfficers}
+          rowKey={(officer) => officer.userId}
+          minWidth="560px"
+          emptyState={
+            <Card>
+              <CardContent className="px-6 py-12 text-center text-sm text-muted-foreground">
+                No officers match your search.
+              </CardContent>
+            </Card>
+          }
+          columns={[
+            {
+              id: 'officer',
+              header: 'Officer',
+              primary: true,
+              cell: (officer) => (
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar className="shrink-0">
+                    <AvatarFallback className="bg-muted text-muted-foreground">
+                      {officerInitials(officer)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="font-medium break-words text-foreground">
+                    {officerName(officer)}
+                  </span>
+                </div>
+              ),
+            },
+            {
+              id: 'email',
+              header: 'Email',
+              className: 'text-xs text-foreground/70',
+              cell: (officer) => officer.email ?? '—',
+            },
+          ]}
+          actions={(officer) => (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={pendingId === officer.userId}
+              onClick={() => setOfficerToRemove(officer)}>
+              Remove
+            </Button>
+          )}
+        />
       )}
 
       <CreateOfficerDialog

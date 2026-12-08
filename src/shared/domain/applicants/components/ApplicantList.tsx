@@ -6,15 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import type { Applicant } from '@/shared/domain/applicants/applicant.type';
 import {
   approveApplication,
@@ -277,8 +269,8 @@ export default function ApplicantList() {
       {/* Table Card */}
       <Card>
         <CardHeader className="pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="relative w-full sm:w-72">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="relative w-full xl:w-72 xl:shrink-0">
               <Search
                 size={15}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60"
@@ -292,10 +284,10 @@ export default function ApplicantList() {
             </div>
 
             {/* Filters */}
-            <div className="flex flex-wrap gap-3 w-full lg:w-auto">
+            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 xl:flex xl:w-auto xl:shrink-0">
               {/* All Programs Filter */}
               <Select value={filterProgram} onValueChange={(v) => setFilterProgram(v ?? 'all')}>
-                <SelectTrigger className="w-full sm:w-42.5">
+                <SelectTrigger className="w-full xl:w-40">
                   <SelectValue placeholder="All Programs" />
                 </SelectTrigger>
                 <SelectContent>
@@ -310,7 +302,7 @@ export default function ApplicantList() {
 
               {/* All Year Levels Filter */}
               <Select value={filterYear} onValueChange={(v) => setFilterYear(v ?? 'all')}>
-                <SelectTrigger className="w-full sm:w-40">
+                <SelectTrigger className="w-full xl:w-40">
                   <SelectValue placeholder="All Year Levels" />
                 </SelectTrigger>
                 <SelectContent>
@@ -325,7 +317,7 @@ export default function ApplicantList() {
 
               {/* All Status Filter */}
               <Select value={filterStatus} onValueChange={(v) => setFilterStatus(v ?? 'all')}>
-                <SelectTrigger className="w-full sm:w-37.5">
+                <SelectTrigger className="w-full xl:w-40">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -424,147 +416,127 @@ export default function ApplicantList() {
               </p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="pl-6 w-12">
-                    <Checkbox
-                      checked={allVisibleSelected}
-                      indeterminate={!allVisibleSelected && someVisibleSelected}
-                      onCheckedChange={toggleSelectAll}
-                      disabled={isBulkProcessing}
-                      aria-label="Select all visible applicants"
-                    />
-                  </TableHead>
-                  <TableHead className="w-12">#</TableHead>
-                  <TableHead>Full Name</TableHead>
-                  <TableHead>School ID</TableHead>
-                  <TableHead>Course</TableHead>
-                  <TableHead>Year Level</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-center pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((student, index) => {
-                  const isActioning = actioningId === student.applicationId;
-                  const isSelected = selectedIds.has(student.applicationId);
-                  return (
-                    <TableRow
-                      key={student.applicationId}
-                      className="group"
-                      aria-selected={isSelected || undefined}
-                    >
-                      {/* Checkbox */}
-                      <TableCell className="pl-6">
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={() =>
-                            toggleSelect(student.applicationId)
-                          }
-                          disabled={isBulkProcessing}
-                          aria-label={`Select ${getFullName(student)}`}
-                        />
-                      </TableCell>
-
-                      {/* Row # */}
-                      <TableCell className="text-muted-foreground/60 text-xs">
-                        {index + 1}
-                      </TableCell>
-
-                      {/* Student Name */}
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <span className="font-medium text-foreground whitespace-nowrap">
-                            {getFullName(student)}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Student ID */}
-                      <TableCell>
-                        <span className="font-mono text-sm text-foreground/70 bg-muted px-2 py-0.5 rounded">
-                          {student.schoolStudentId}
-                        </span>
-                      </TableCell>
-
-                      {/* Program */}
-                      <TableCell className="text-foreground/70 max-w-45">
-                        <span className="truncate block">{student.course}</span>
-                      </TableCell>
-
-                      {/* Year Level */}
-                      <TableCell>
-                        <Badge
-                          variant="outline"
-                          className="text-xs whitespace-nowrap"
-                        >
-                          {student.yearLevel}
-                        </Badge>
-                      </TableCell>
-
-                      {/* Email */}
-                      <TableCell className="text-muted-foreground text-xs max-w-45">
-                        <span className="truncate block">{student.email}</span>
-                      </TableCell>
-
-                      {/* Status */}
-                      <TableCell>
-                        <Badge
-                          variant={
-                            student.status === 1
-                              ? 'warning'
-                              : student.status === 2
-                                ? 'success'
-                                : 'danger'
-                          }
-                        >
-                          {student.status === 1 && 'Pending'}
-                          {student.status === 2 && 'Approved'}
-                          {student.status === 3 && 'Rejected'}
-                        </Badge>
-                      </TableCell>
-
-                      {/* Actions */}
-                      <TableCell className="pr-6 text-center">
-                        {student.status === 1 ? (
-                          <div className="flex items-center justify-center gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={isActioning || isBulkProcessing}
-                              onClick={() => handleReject(student)}
-                              className="h-8 px-3 border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive hover:text-destructive flex items-center gap-1.5"
-                            >
-                              <X size={13} />
-                              Reject
-                            </Button>
-                            <Button
-                              size="sm"
-                              disabled={isActioning || isBulkProcessing}
-                              onClick={() => handleApprove(student)}
-                              className="h-8 px-3 flex items-center gap-1.5"
-                            >
-                              {isActioning ? (
-                                <Loader2 size={13} className="animate-spin" />
-                              ) : (
-                                <Check size={13} />
-                              )}
-                              Approve
-                            </Button>
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground/60 text-sm font-medium">
-                            —
-                          </span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <ResponsiveTable
+              ariaLabel="Applications"
+              framed={false}
+              items={filtered}
+              rowKey={(student) => student.applicationId}
+              minWidth="1024px"
+              selection={{
+                isSelected: (student) =>
+                  selectedIds.has(student.applicationId),
+                onToggle: (student) => toggleSelect(student.applicationId),
+                getAriaLabel: (student) => `Select ${getFullName(student)}`,
+                disabled: isBulkProcessing,
+                toggleAll: {
+                  checked: allVisibleSelected,
+                  indeterminate: !allVisibleSelected && someVisibleSelected,
+                  onToggle: toggleSelectAll,
+                  ariaLabel: 'Select all visible applicants',
+                  disabled: isBulkProcessing,
+                },
+              }}
+              columns={[
+                {
+                  id: 'index',
+                  header: '#',
+                  mobileHidden: true,
+                  className: 'text-xs text-muted-foreground/60',
+                  cell: (_student, index) => index + 1,
+                },
+                {
+                  id: 'fullName',
+                  header: 'Full Name',
+                  primary: true,
+                  cell: (student) => (
+                    <span className="font-medium break-words text-foreground">
+                      {getFullName(student)}
+                    </span>
+                  ),
+                },
+                {
+                  id: 'schoolId',
+                  header: 'School ID',
+                  cell: (student) => (
+                    <span className="rounded bg-muted px-2 py-0.5 font-mono text-sm text-foreground/70">
+                      {student.schoolStudentId}
+                    </span>
+                  ),
+                },
+                {
+                  id: 'course',
+                  header: 'Course',
+                  className: 'max-w-45 text-foreground/70',
+                  cell: (student) => (
+                    <span className="block truncate">{student.course}</span>
+                  ),
+                },
+                {
+                  id: 'yearLevel',
+                  header: 'Year Level',
+                  cell: (student) => (
+                    <Badge variant="outline" className="text-xs whitespace-nowrap">
+                      {student.yearLevel}
+                    </Badge>
+                  ),
+                },
+                {
+                  id: 'email',
+                  header: 'Email',
+                  className: 'max-w-45 text-xs text-muted-foreground',
+                  cell: (student) => (
+                    <span className="block truncate">{student.email}</span>
+                  ),
+                },
+                {
+                  id: 'status',
+                  header: 'Status',
+                  cell: (student) => (
+                    <Badge
+                      variant={
+                        student.status === 1
+                          ? 'warning'
+                          : student.status === 2
+                            ? 'success'
+                            : 'danger'
+                      }>
+                      {student.status === 1 && 'Pending'}
+                      {student.status === 2 && 'Approved'}
+                      {student.status === 3 && 'Rejected'}
+                    </Badge>
+                  ),
+                },
+              ]}
+              actions={(student) => {
+                if (student.status !== 1) return null;
+                const isActioning = actioningId === student.applicationId;
+                return (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={isActioning || isBulkProcessing}
+                      onClick={() => handleReject(student)}
+                      className="flex h-8 items-center gap-1.5 border-destructive/30 px-3 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive">
+                      <X size={13} />
+                      Reject
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={isActioning || isBulkProcessing}
+                      onClick={() => handleApprove(student)}
+                      className="flex h-8 items-center gap-1.5 px-3">
+                      {isActioning ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Check size={13} />
+                      )}
+                      Approve
+                    </Button>
+                  </>
+                );
+              }}
+            />
           )}
 
           {/* Footer count */}

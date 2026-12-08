@@ -4,14 +4,7 @@ import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -177,93 +170,98 @@ export default function UserManagement() {
                 <Loader2 className="size-3 animate-spin" /> Refreshing…
               </div>
             )}
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="pl-6 w-12">#</TableHead>
-                  <TableHead>User</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead className="text-right pr-6">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((user, index) => {
-                  const isPending = pendingUserId === user.id;
-                  const isSelf = currentUser?.id === user.id;
-                  // The backend refuses self-deactivation (409) and refuses
-                  // to deactivate the super admin seat — keep those controls
-                  // visibly unavailable instead of offering a doomed action.
-                  // Reactivation of any other account stays available.
-                  const deactivateBlocked =
-                    user.isActive === 1 &&
-                    (isSelf || user.role === 'super_admin');
-                  return (
-                    <TableRow key={user.id}>
-                      <TableCell className="pl-6 text-muted-foreground/60 text-xs">
-                        {index + 1}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar>
-                            <AvatarFallback className="bg-muted text-muted-foreground">
-                              {initialsOf(user)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span className="font-medium text-foreground whitespace-nowrap">
-                            {displayName(user)}
-                          </span>
-                          {isSelf && <Badge variant="outline">You</Badge>}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-foreground/70">
-                        {user.email ?? '—'}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            user.isActive === 1 ? 'success' : 'secondary'
-                          }
-                        >
-                          {user.isActive === 1 ? 'Active' : 'Disabled'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {user.role ? (
-                          <Badge variant="outline">
-                            {ROLE_LABELS[user.role]}
-                          </Badge>
-                        ) : (
-                          <span className="text-muted-foreground/60 text-sm">
-                            None
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="pr-6 text-right">
-                        {canDeactivate && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={isPending || deactivateBlocked}
-                            title={
-                              deactivateBlocked
-                                ? isSelf
-                                  ? 'You cannot deactivate your own account.'
-                                  : 'The super admin seat cannot be deactivated.'
-                                : undefined
-                            }
-                            onClick={() => void handleActiveToggle(user)}
-                          >
-                            {user.isActive === 1 ? 'Deactivate' : 'Reactivate'}
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <ResponsiveTable
+              ariaLabel="Users"
+              framed={false}
+              items={filtered}
+              rowKey={(user) => user.id}
+              minWidth="760px"
+              columns={[
+                {
+                  id: 'index',
+                  header: '#',
+                  mobileHidden: true,
+                  className: 'text-xs text-muted-foreground/60',
+                  cell: (_user, index) => index + 1,
+                },
+                {
+                  id: 'user',
+                  header: 'User',
+                  primary: true,
+                  cell: (user) => (
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar className="shrink-0">
+                        <AvatarFallback className="bg-muted text-muted-foreground">
+                          {initialsOf(user)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="font-medium break-words text-foreground">
+                        {displayName(user)}
+                      </span>
+                      {currentUser?.id === user.id && (
+                        <Badge variant="outline">You</Badge>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  id: 'email',
+                  header: 'Email',
+                  className: 'text-foreground/70',
+                  cell: (user) => user.email ?? '—',
+                },
+                {
+                  id: 'status',
+                  header: 'Status',
+                  cell: (user) => (
+                    <Badge
+                      variant={user.isActive === 1 ? 'success' : 'secondary'}>
+                      {user.isActive === 1 ? 'Active' : 'Disabled'}
+                    </Badge>
+                  ),
+                },
+                {
+                  id: 'role',
+                  header: 'Role',
+                  cell: (user) =>
+                    user.role ? (
+                      <Badge variant="outline">{ROLE_LABELS[user.role]}</Badge>
+                    ) : (
+                      <span className="text-sm text-muted-foreground/60">
+                        None
+                      </span>
+                    ),
+                },
+              ]}
+              actions={(user) => {
+                if (!canDeactivate) return null;
+                const isPending = pendingUserId === user.id;
+                const isSelf = currentUser?.id === user.id;
+                // The backend refuses self-deactivation (409) and refuses
+                // to deactivate the super admin seat — keep those controls
+                // visibly unavailable instead of offering a doomed action.
+                // Reactivation of any other account stays available.
+                const deactivateBlocked =
+                  user.isActive === 1 &&
+                  (isSelf || user.role === 'super_admin');
+                return (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isPending || deactivateBlocked}
+                    title={
+                      deactivateBlocked
+                        ? isSelf
+                          ? 'You cannot deactivate your own account.'
+                          : 'The super admin seat cannot be deactivated.'
+                        : undefined
+                    }
+                    onClick={() => void handleActiveToggle(user)}>
+                    {user.isActive === 1 ? 'Deactivate' : 'Reactivate'}
+                  </Button>
+                );
+              }}
+            />
           </CardContent>
         </Card>
       )}
