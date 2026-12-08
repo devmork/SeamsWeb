@@ -15,7 +15,8 @@ import {
 } from '@/components/ui/field';
 import AuthLayout from '@/shared/layouts/AuthLayout';
 import { ROLE_HOME } from '../guards';
-import { authResponseToUser, logIn } from '@/features/auth/services/AuthService';
+import { logIn } from '@/features/auth/services/AuthService';
+import { authResponseToUser } from '@/features/auth/types';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
 import { Input } from '@/components/ui/input';
 

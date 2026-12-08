@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { readPersistedAuthState, useAuthStore } from '@/features/auth/Stores/AuthStore';
 import { isAccessTokenDueForRefresh, isActiveAccessToken } from '@/features/auth/authToken';
-import type { AuthResponse } from '@/features/auth/types';
+import { authResponseToUser, type AuthResponse } from '@/features/auth/types';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'https://localhost:7122/api';
@@ -48,6 +48,11 @@ export function refreshSession(): Promise<boolean> {
   return inFlightRefresh;
 }
 
+/** Resolves once any in-flight refresh has settled. Never rejects. */
+export async function waitForRefresh(): Promise<void> {
+  await inFlightRefresh;
+}
+
 async function performRefresh(): Promise<boolean> {
   const { refreshToken } = useAuthStore.getState();
   if (!refreshToken) {
@@ -62,10 +67,13 @@ async function performRefresh(): Promise<boolean> {
       `${API_BASE_URL}/auth/refresh`,
       { refreshToken },
     );
-    if (!isActiveAccessToken(data.accessToken, data.expiresAt) || !data.refreshToken) {
+    const user = authResponseToUser(data);
+    if (!user || !isActiveAccessToken(data.accessToken, data.expiresAt) || !data.refreshToken) {
       throw new Error('Invalid refresh response');
     }
 
+    // The refreshed token carries the current role, so adopt the profile now.
+    useAuthStore.getState().setUser(user);
     useAuthStore.getState().setTokens({
       accessToken: data.accessToken,
       expiresAt: data.expiresAt,

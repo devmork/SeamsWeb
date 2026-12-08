@@ -79,3 +79,17 @@ export function normalizeRole(
   const normalized = role?.trim().toLowerCase() as UserRole | undefined;
   return normalized && USER_ROLES.includes(normalized) ? normalized : null;
 }
+
+/** The user profile carried by a sign-in, refresh, or current-user response. */
+export function authResponseToUser(response: AuthResponse): User | null {
+  const role = normalizeRole(response.role);
+  if (!role) return null;
+
+  return {
+    id: response.userId,
+    name: response.email.split('@')[0],
+    email: response.email,
+    role,
+    avatar: null,
+  };
+}

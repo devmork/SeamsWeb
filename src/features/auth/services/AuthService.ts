@@ -1,13 +1,12 @@
-import api, { refreshSession } from '@/service/api';
+import api, { refreshSession, waitForRefresh } from '@/service/api';
 import type {
   LoginData,
   SignupData,
   SignupResponse,
   AuthResponse,
-  User,
 } from '../types';
+import { authResponseToUser } from '../types';
 import { useAuthStore } from '../Stores/AuthStore';
-import { normalizeRole } from '../types';
 import { isAccessTokenDueForRefresh, isActiveAccessToken } from '../authToken';
 
 export const signUp = async (data: SignupData): Promise<SignupResponse> => {
@@ -51,19 +50,6 @@ export const logIn = async (data: LoginData): Promise<AuthResponse> => {
   });
   return response.data;
 };
-
-export function authResponseToUser(response: AuthResponse): User | null {
-  const role = normalizeRole(response.role);
-  if (!role) return null;
-
-  return {
-    id: response.userId,
-    name: response.email.split('@')[0],
-    email: response.email,
-    role,
-    avatar: null,
-  };
-}
 
 let authValidationPromise: Promise<boolean> | null = null;
 let validatedAccessToken: string | null = null;
@@ -124,19 +110,24 @@ export const validatePersistedAuth = (): Promise<boolean> => {
 export const getCurrentUser = () => useAuthStore.getState().user;
 
 /**
- * Logout posts the stored refresh token so the server revokes this device's
- * session, then clears the local store. The local clear happens even if the
+ * Logout posts the current refresh token so the server revokes this device's
+ * session, then clears the local store. An in-flight refresh is awaited first,
+ * so the token posted is the one it rotated to. If no token is left (the
+ * refresh failed), nothing is posted. The local clear happens even if the
  * call fails. The call skips renewal: a renewed token would make the posted
  * one stale.
  */
 export const logOut = async (): Promise<void> => {
-  const { refreshToken } = useAuthStore.getState();
   try {
-    await api.post(
-      '/auth/logout',
-      { refreshToken },
-      { skipAuthRedirect: true, skipRefresh: true },
-    );
+    await waitForRefresh();
+    const { refreshToken } = useAuthStore.getState();
+    if (refreshToken) {
+      await api.post(
+        '/auth/logout',
+        { refreshToken },
+        { skipAuthRedirect: true, skipRefresh: true },
+      );
+    }
   } catch {
     // ignore: clear locally regardless
   } finally {
