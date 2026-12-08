@@ -35,6 +35,7 @@ export default function ProgramList() {
       programYearLevelService.setProgramStatus(program.programId, isActive),
     onSuccess: (_, { program, isActive }) => {
       void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.programs });
+      void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.activePrograms });
       toast.success(`${program.name} is now ${isActive ? 'active' : 'deactivated'}.`);
     },
     onError: (error) => {

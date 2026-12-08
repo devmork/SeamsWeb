@@ -35,6 +35,7 @@ export default function YearLevelList() {
       programYearLevelService.setYearLevelStatus(yearLevel.yearLevelId, isActive),
     onSuccess: (_, { yearLevel, isActive }) => {
       void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.yearLevels });
+      void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.activeYearLevels });
       toast.success(`${yearLevel.name} is now ${isActive ? 'active' : 'deactivated'}.`);
     },
     onError: (error) => {

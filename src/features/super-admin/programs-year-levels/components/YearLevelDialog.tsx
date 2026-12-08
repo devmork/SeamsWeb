@@ -48,6 +48,7 @@ export default function YearLevelDialog({
         : programYearLevelService.createYearLevel(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.yearLevels });
+      void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.activeYearLevels });
       toast.success(yearLevel ? 'Year level updated.' : 'Year level added.');
       onClose();
     },

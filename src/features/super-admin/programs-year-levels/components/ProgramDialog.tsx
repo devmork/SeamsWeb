@@ -34,6 +34,7 @@ export default function ProgramDialog({ open, onClose, program }: ProgramDialogP
         : programYearLevelService.createProgram(value),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.programs });
+      void queryClient.invalidateQueries({ queryKey: programYearLevelKeys.activePrograms });
       toast.success(program ? 'Program renamed.' : 'Program added.');
       onClose();
     },
