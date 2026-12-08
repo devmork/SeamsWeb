@@ -201,26 +201,39 @@ export default function ScanQR() {
 
   // Load sessions whenever the event changes
   useEffect(() => {
+    let cancelled = false;
+
     setSelectedAttendanceId('');
     setIsPaused(false);
     setSessions([]);
     setQr(null);
     setScanHistory([]);
-    if (!selectedEventId) return;
+    if (!selectedEventId) {
+      setLoadingSessions(false);
+      return () => {
+        cancelled = true;
+      };
+    }
 
+    setLoadingSessions(true);
     (async () => {
-      setLoadingSessions(true);
       try {
         const data = await attendanceService.getAttendanceByEventId(
           Number(selectedEventId),
         );
-        setSessions(data);
+        if (!cancelled) setSessions(data);
       } catch {
-        toast.error('Unable to load attendance sessions for this event.');
+        if (!cancelled) {
+          toast.error('Unable to load attendance sessions for this event.');
+        }
       } finally {
-        setLoadingSessions(false);
+        if (!cancelled) setLoadingSessions(false);
       }
     })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedEventId]);
 
   // Load scan history whenever the session changes
