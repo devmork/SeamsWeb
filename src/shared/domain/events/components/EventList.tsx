@@ -53,6 +53,76 @@ function formatTime(iso: string): string {
   });
 }
 
+/**
+ * Temporal status of a session/event window, mirroring the Upcoming/Ongoing
+ * labels on the student attendance page. `Ended` is the admin-side analogue
+ * of a past window (the student page shows Present/Absent marks instead).
+ */
+type TemporalStatus = 'upcoming' | 'ongoing' | 'ended';
+
+function getSessionStatus(
+  att: Pick<Attendance, 'startTime' | 'endTime'>,
+  now: number,
+): TemporalStatus | null {
+  const start = new Date(att.startTime).getTime();
+  const end = new Date(att.endTime).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) return null;
+  if (now < start) return 'upcoming';
+  if (now <= end) return 'ongoing';
+  return 'ended';
+}
+
+/**
+ * Event-level status. Sessions are authoritative once loaded (any ongoing
+ * session wins, then any upcoming); before that, fall back to the event
+ * dates, which are date-only — so the end date runs through its whole day.
+ */
+function getEventStatus(
+  event: Pick<Event, 'startDate' | 'endDate'>,
+  sessions: Attendance[] | undefined,
+  now: number,
+): TemporalStatus | null {
+  if (sessions && sessions.length > 0) {
+    const statuses = sessions
+      .map((s) => getSessionStatus(s, now))
+      .filter((s): s is TemporalStatus => s !== null);
+    if (statuses.includes('ongoing')) return 'ongoing';
+    if (statuses.includes('upcoming')) return 'upcoming';
+    if (statuses.length > 0) return 'ended';
+  }
+  const startDay = parseLocalDay(event.startDate);
+  const endDayExclusive = parseLocalDay(event.endDate, 1);
+  if (startDay === null || endDayExclusive === null) return null;
+  if (now < startDay) return 'upcoming';
+  if (now < endDayExclusive) return 'ongoing';
+  return 'ended';
+}
+
+function parseLocalDay(iso: string, addDays = 0): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+  if (!match) return null;
+  const [, y, m, d] = match;
+  return new Date(Number(y), Number(m) - 1, Number(d) + addDays).getTime();
+}
+
+/** Badge classes match `sessionVisual` in the student attendance page. */
+function statusBadgeClass(status: TemporalStatus): string {
+  switch (status) {
+    case 'upcoming':
+      return 'bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30';
+    case 'ongoing':
+      return 'bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30';
+    case 'ended':
+      return 'bg-muted text-muted-foreground hover:bg-muted border-border';
+  }
+}
+
+const STATUS_LABEL: Record<TemporalStatus, string> = {
+  upcoming: 'Upcoming',
+  ongoing: 'Ongoing',
+  ended: 'Ended',
+};
+
 export default function EventList() {
   const [events, setEvents] = useState<Event[]>([]);
   const [attendanceMap, setAttendanceMap] = useState<
@@ -65,6 +135,13 @@ export default function EventList() {
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Re-evaluated every minute so Upcoming → Ongoing → Ended flips live.
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Event dialog state
   const [eventDialog, setEventDialog] = useState<{
@@ -327,6 +404,7 @@ export default function EventList() {
             const sessions = attendanceMap[event.eventId] ?? [];
             const isLoadingSessions = loadingSessionsFor === event.eventId;
             const isDeletingEvent = deletingEventId === event.eventId;
+            const eventStatus = getEventStatus(event, attendanceMap[event.eventId], now);
 
             return (
               <Card
@@ -362,6 +440,13 @@ export default function EventList() {
                         </span>
                       </div>
                     </div>
+
+                    {/* Status */}
+                    {eventStatus && (
+                      <Badge className={`${statusBadgeClass(eventStatus)} shrink-0`}>
+                        {STATUS_LABEL[eventStatus]}
+                      </Badge>
+                    )}
 
                     {/* Actions */}
                     <div
@@ -426,6 +511,7 @@ export default function EventList() {
                           const isDeletingAtt =
                             deletingAttId === att.attendanceId;
                           const isSignIn = att.logType === 'Sign In';
+                          const sessionStatus = getSessionStatus(att, now);
                           return (
                             <div
                               key={att.attendanceId}
@@ -463,7 +549,8 @@ export default function EventList() {
                                     {att.logType}
                                   </Badge>
                                   <span className="text-xs text-muted-foreground/60 flex items-center gap-1">
-                                    🕐 {att.session}
+                                    <Clock size={11} />
+                                    {att.session}
                                   </span>
                                   <span className="text-xs text-muted-foreground/60 flex items-center gap-1">
                                     <CalendarDays size={11} />
@@ -477,8 +564,16 @@ export default function EventList() {
                                 </div>
                               </div>
 
-                              {/* Session actions */}
-                              <div className="flex items-center gap-1 shrink-0">
+                              {/* Session status + actions */}
+                              <div className="flex items-center gap-2 shrink-0">
+                                {sessionStatus && (
+                                  <Badge
+                                    className={`${statusBadgeClass(sessionStatus)} shrink-0`}
+                                  >
+                                    {STATUS_LABEL[sessionStatus]}
+                                  </Badge>
+                                )}
+                                <div className="flex items-center gap-1">
                                 <Button
                                   size="icon"
                                   variant="ghost"
@@ -510,6 +605,7 @@ export default function EventList() {
                                     <Trash2 size={13} />
                                   )}
                                 </Button>
+                                </div>
                               </div>
                             </div>
                           );
