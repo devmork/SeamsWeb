@@ -4,7 +4,8 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Outlet, useLocation } from '@tanstack/react-router';
+import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { navigationData } from '@/config/navigation';
 import { Toaster } from '@/components/ui/sonner';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
@@ -15,6 +16,31 @@ export default function AuthenticatedLayout() {
   // Subscribe rather than reading `getState()` once: the layout has to react
   // when the user logs out.
   const user = useAuthStore((state) => state.user);
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const expiresAt = useAuthStore((state) => state.expiresAt);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+  const navigate = useNavigate();
+
+  // Sign out proactively while the user remains on an authenticated page.
+  // The API interceptor remains the fallback for server-side expiry/revocation.
+  useEffect(() => {
+    if (!user || !accessToken || !expiresAt) return;
+
+    const delay = Date.parse(expiresAt) - Date.now();
+    const expire = () => {
+      if (useAuthStore.getState().accessToken !== accessToken) return;
+      clearAuth();
+      void navigate({ to: '/login' });
+    };
+
+    if (!Number.isFinite(delay) || delay <= 0) {
+      expire();
+      return;
+    }
+
+    const timer = window.setTimeout(expire, delay);
+    return () => window.clearTimeout(timer);
+  }, [accessToken, clearAuth, expiresAt, navigate, user]);
 
   // `_authenticated/route.tsx` already guards entry, and the logout action
   // navigates to /login itself. Rendering nothing here (instead of a
