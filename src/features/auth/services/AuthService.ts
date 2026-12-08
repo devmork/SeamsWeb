@@ -28,8 +28,15 @@ export const resendVerification = async (email: string): Promise<void> => {
 
 export const logIn = async (data: LoginData): Promise<AuthResponse> => {
   const response = await api.post<AuthResponse>('/auth/login', data, {
-    // Bad credentials return 401 — that must not bounce the login form.
+    // Bad credentials return 401 — that must pass through to the login
+    // form's error, not clear credentials or bounce.
     skipAuthRedirect: true,
+    skipBearer: true,
+  });
+  const { accessToken, expiresAt } = response.data;
+  useAuthStore.getState().setTokens({
+    accessToken: accessToken ?? null,
+    expiresAt: expiresAt ?? null,
   });
   return response.data;
 };
@@ -38,12 +45,15 @@ export const logIn = async (data: LoginData): Promise<AuthResponse> => {
 export const getCurrentUser = () => useAuthStore.getState().user;
 
 /**
- * Ends the server-side cookie session, then clears the local user. The local
- * clear happens even if the request fails (the cookie may already be gone).
+ * Access-token logout (bearer-authenticated, no body; the server is
+ * stateless), then clears the local store. The local clear happens even if
+ * the call fails (the token may already be expired).
  */
 export const logOut = async (): Promise<void> => {
   try {
-    await api.post('/auth/logout');
+    await api.post('/auth/logout', undefined, {
+      skipAuthRedirect: true,
+    });
   } catch {
     // ignore — clear locally regardless
   } finally {

@@ -25,13 +25,16 @@ export interface SignupResponse {
 
 /**
  * Mirrors `SeamsApp.DTOs.Auth.LoginResponse` (camelCase on the wire).
- * Auth is cookie-based, so there is no token — the session lives in the
- * HttpOnly "seams.auth" cookie.
+ * Sign-in returns a short-lived bearer access token and its expiry instant;
+ * there is no refresh token — when the access token expires, the user signs
+ * in again. The current-user response leaves `accessToken`/`expiresAt` null.
  */
 export interface AuthResponse {
   userId: number;
   email: string;
   role: string;
+  accessToken?: string | null;
+  expiresAt?: string | null;
 }
 
 export interface SignupData {
