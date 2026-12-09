@@ -36,6 +36,7 @@ import {
 import { attendanceService } from '@/features/student/attendance';
 import type { CameraPhase, ScanPhase, ScanSessionDetails } from '../scan.type';
 import scanService, { getScanRefusalMessage } from '../services/ScanService';
+import { formatTimeOfDay } from '@/shared/domain/attendances/session-time';
 
 type CameraErrorPhase = Exclude<CameraPhase, 'starting' | 'running'>;
 
@@ -151,6 +152,8 @@ function parseDate(value: string): Date | null {
 }
 
 function formatClockTime(value: string): string {
+  // Session start/end arrive as Philippine Time times-of-day ("HH:mm:ss").
+  if (!value.includes('T')) return formatTimeOfDay(value);
   const date = parseDate(value);
   if (!date) return value;
   return date.toLocaleTimeString('en-US', {

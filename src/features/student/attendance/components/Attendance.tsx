@@ -23,9 +23,13 @@ import {
   type EventAttendanceGroup,
 } from '../attendance.type';
 import { attendanceService } from '..';
+import {
+  formatSessionDate,
+  formatTimeOfDay,
+} from '@/shared/domain/attendances/session-time';
 
 function formatDate(date: string) {
-  return new Date(date).toLocaleDateString('en-US', {
+  return formatSessionDate(date, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -34,10 +38,7 @@ function formatDate(date: string) {
 }
 
 function formatTime(time: string) {
-  return new Date(time).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return formatTimeOfDay(time);
 }
 
 function countByStatus(

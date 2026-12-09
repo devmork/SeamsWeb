@@ -21,7 +21,11 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import type { Event, EventFormData } from '@/shared/domain/events/event.type';
-import { getEventEndDateStatus } from '@/shared/domain/events/event-date';
+import {
+  formatSessionDate as formatDate,
+  formatTimeOfDay as formatTime,
+  sessionInstantMs,
+} from '@/shared/domain/attendances/session-time';
 import {
   getAllEvents,
   createEvent,
@@ -36,81 +40,24 @@ import type {
 } from '@/shared/domain/attendances/attendance.type';
 import attendanceService from '@/shared/domain/attendances/services/AttendanceService';
 
-function formatDate(iso: string): string {
-  if (!iso) return '';
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
-function formatTime(iso: string): string {
-  if (!iso) return '';
-  return new Date(iso).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
-}
-
 /**
- * Temporal status of a session/event window, mirroring the Upcoming/Ongoing
- * labels on the student attendance page. `Ended` is the admin-side analogue
- * of a past window (the student page shows Present/Absent marks instead).
+ * Temporal status of a session, mirroring the Upcoming/Ongoing labels on the
+ * student attendance page. `Ended` is the admin-side analogue of a past
+ * window (the student page shows Present/Absent marks instead). Events carry
+ * no dates or status of their own — only sessions do.
  */
 type TemporalStatus = 'upcoming' | 'ongoing' | 'ended';
 
 function getSessionStatus(
-  att: Pick<Attendance, 'startTime' | 'endTime'>,
+  att: Pick<Attendance, 'date' | 'startTime' | 'endTime'>,
   now: number,
 ): TemporalStatus | null {
-  const start = new Date(att.startTime).getTime();
-  const end = new Date(att.endTime).getTime();
+  const start = sessionInstantMs(att.date, att.startTime);
+  const end = sessionInstantMs(att.date, att.endTime);
   if (Number.isNaN(start) || Number.isNaN(end)) return null;
   if (now < start) return 'upcoming';
   if (now < end) return 'ongoing';
   return 'ended';
-}
-
-/**
- * Event-level status. Sessions are authoritative once loaded (any ongoing
- * session wins, then any upcoming); before that, fall back to the event
- * dates, which are date-only — so the end date runs through its whole day.
- */
-function getEventStatus(
-  event: Pick<Event, 'startDate' | 'endDate'>,
-  sessions: Attendance[] | undefined,
-  now: number,
-): TemporalStatus | null {
-  if (sessions && sessions.length > 0) {
-    const statuses = sessions
-      .map((s) => getSessionStatus(s, now))
-      .filter((s): s is TemporalStatus => s !== null);
-    if (statuses.includes('ongoing')) return 'ongoing';
-    if (statuses.includes('upcoming')) return 'upcoming';
-    if (statuses.length > 0) return 'ended';
-  }
-  const startDay = parseLocalDay(event.startDate);
-  const endStatus = getEventEndDateStatus(event.endDate, now);
-  if (startDay === null || endStatus === null) return null;
-  if (now < startDay) return 'upcoming';
-  if (endStatus === 'active') return 'ongoing';
-  return 'ended';
-}
-
-function parseLocalDay(iso: string): number | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
-  if (!match) return null;
-  const [, y, m, d] = match;
-  return new Date(Number(y), Number(m) - 1, Number(d)).getTime();
-}
-
-function canAddSession(
-  event: Pick<Event, 'endDate'>,
-  now: number,
-): boolean {
-  return getEventEndDateStatus(event.endDate, now) === 'active';
 }
 
 /** Badge classes match `sessionVisual` in the student attendance page. */
@@ -412,8 +359,6 @@ export default function EventList() {
             const sessions = attendanceMap[event.eventId] ?? [];
             const isLoadingSessions = loadingSessionsFor === event.eventId;
             const isDeletingEvent = deletingEventId === event.eventId;
-            const eventStatus = getEventStatus(event, attendanceMap[event.eventId], now);
-            const sessionCreationAllowed = canAddSession(event, now);
 
             return (
               <Card
@@ -438,10 +383,6 @@ export default function EventList() {
                       </p>
                       <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
-                          <CalendarDays size={11} />
-                          {formatDate(event.startDate)}
-                        </span>
-                        <span className="flex items-center gap-1">
                           <Layers size={11} />
                           {sessions.length > 0 || isExpanded
                             ? `${sessions.length} session${sessions.length !== 1 ? 's' : ''}`
@@ -449,13 +390,6 @@ export default function EventList() {
                         </span>
                       </div>
                     </div>
-
-                    {/* Status */}
-                    {eventStatus && (
-                      <Badge className={`${statusBadgeClass(eventStatus)} shrink-0`}>
-                        {STATUS_LABEL[eventStatus]}
-                      </Badge>
-                    )}
 
                     {/* Actions */}
                     <div
@@ -513,9 +447,7 @@ export default function EventList() {
                         </div>
                       ) : sessions.length === 0 ? (
                         <div className="text-center py-4 text-sm text-muted-foreground/60">
-                          {sessionCreationAllowed
-                            ? 'No sessions yet. Add one below.'
-                            : 'No sessions yet.'}
+                          No sessions yet. Add one below.
                         </div>
                       ) : (
                         sessions.map((att) => {
@@ -624,29 +556,20 @@ export default function EventList() {
                       )}
 
                       {/* Add session button */}
-                      {sessionCreationAllowed ? (
-                        <button
-                          onClick={() =>
-                            setAttDialog({
-                              open: true,
-                              mode: 'create',
-                              attendance: null,
-                              eventId: event.eventId,
-                            })
-                          }
-                          className="w-full mt-1 border border-dashed border-border rounded-lg py-2.5 text-sm text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
-                        >
-                          <Plus size={14} />
-                          Add Attendance Session
-                        </button>
-                      ) : (
-                        <p
-                          role="status"
-                          className="w-full mt-1 rounded-lg bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground"
-                        >
-                          This event has ended. Extend its end date to add sessions.
-                        </p>
-                      )}
+                      <button
+                        onClick={() =>
+                          setAttDialog({
+                            open: true,
+                            mode: 'create',
+                            attendance: null,
+                            eventId: event.eventId,
+                          })
+                        }
+                        className="w-full mt-1 border border-dashed border-border rounded-lg py-2.5 text-sm text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
+                      >
+                        <Plus size={14} />
+                        Add Attendance Session
+                      </button>
                     </div>
                   )}
                 </CardContent>

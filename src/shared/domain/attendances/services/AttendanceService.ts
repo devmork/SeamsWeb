@@ -5,19 +5,16 @@ import type {
   AttendanceQrResponse,
 } from '@/shared/domain/attendances';
 
-function toIsoDateTime(date: string, time: string): string {
-  if (!date || !time) return '';
-  return `${date}T${time}:00`;
-}
-
 function toRequestPayload(data: AttendanceFormData) {
+  // Date and times-of-day travel as Philippine Time calendar values
+  // ("yyyy-MM-dd" + "HH:mm"); the API derives UTC instants from them.
   return {
     title: data.title,
     date: data.date,
     session: data.session,
     logType: data.logType,
-    startTime: toIsoDateTime(data.date, data.startTime),
-    endTime: toIsoDateTime(data.date, data.endTime),
+    startTime: data.startTime,
+    endTime: data.endTime,
   };
 }
 

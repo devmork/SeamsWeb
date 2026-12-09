@@ -22,15 +22,8 @@ interface EventDialogProps {
 
 const EMPTY_FORM: EventFormData = {
   title: '',
-  startDate: '',
-  endDate: '',
   targetYearLevels: [],
 };
-
-function toInputDate(iso: string): string {
-  if (!iso) return '';
-  return iso.split('T')[0]; // "2026-06-20T00:00:00" → "2026-06-20"
-}
 
 export default function EventDialog({
   open,
@@ -49,8 +42,6 @@ export default function EventDialog({
     if (mode === 'edit' && event) {
       setForm({
         title: event.title ?? '',
-        startDate: toInputDate(event.startDate),
-        endDate: toInputDate(event.endDate),
         targetYearLevels: event.targetYearLevels ?? [],
       });
     } else {
@@ -84,11 +75,6 @@ export default function EventDialog({
   const validate = (): boolean => {
     const newErrors: Partial<EventFormData> = {};
     if (!form.title.trim()) newErrors.title = 'Event name is required.';
-    if (!form.startDate) newErrors.startDate = 'Start date is required.';
-    if (!form.endDate) newErrors.endDate = 'End date is required.';
-    if (form.startDate && form.endDate && form.endDate < form.startDate) {
-      newErrors.endDate = 'End date must be after start date.';
-    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -103,7 +89,7 @@ export default function EventDialog({
     }
   };
 
-  const isFormFilled = form.title.trim() && form.startDate && form.endDate;
+  const isFormFilled = form.title.trim();
 
   return (
     // Backdrop
@@ -156,48 +142,6 @@ export default function EventDialog({
             )}
           </div>
 
-          {/* Date row */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="event-start">
-                Start Date <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="event-start"
-                type="date"
-                value={form.startDate}
-                onChange={set('startDate')}
-                className={
-                  errors.startDate
-                    ? 'border-destructive focus-visible:ring-destructive/30'
-                    : ''
-                }
-              />
-              {errors.startDate && (
-                <p className="text-xs text-destructive">{errors.startDate}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="event-end">
-                End Date <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="event-end"
-                type="date"
-                value={form.endDate}
-                onChange={set('endDate')}
-                min={form.startDate}
-                className={
-                  errors.endDate
-                    ? 'border-destructive focus-visible:ring-destructive/30'
-                    : ''
-                }
-              />
-              {errors.endDate && (
-                <p className="text-xs text-destructive">{errors.endDate}</p>
-              )}
-            </div>
-          </div>
           {/* Event Scope */}
           <div className="flex flex-col gap-1.5">
             <Label>Who is this event for?</Label>
