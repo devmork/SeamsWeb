@@ -710,14 +710,14 @@ export default function ScanAttendance() {
         </Card>
 
         {/* Instructions */}
-        <aside className="flex flex-col gap-5">
-          <Card>
+        <aside className="flex h-full flex-col gap-5">
+          <Card className="flex h-full flex-col">
             <CardHeader>
               <CardTitle className="text-foreground">How to scan</CardTitle>
               <CardDescription>Three quick steps.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <ol className="flex flex-col gap-4">
+            <CardContent className="flex flex-1 flex-col">
+              <ol className="flex flex-1 flex-col justify-between gap-4">
                 {SCAN_STEPS.map((step, index) => {
                   const StepIcon = step.icon;
                   return (
@@ -740,10 +740,6 @@ export default function ScanAttendance() {
                   );
                 })}
               </ol>
-              <p className="rounded-lg bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-                The session code changes every 15 seconds. Camera access needs
-                HTTPS or localhost.
-              </p>
             </CardContent>
           </Card>
         </aside>
