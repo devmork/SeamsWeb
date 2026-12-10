@@ -119,6 +119,27 @@ export default function ScanQR() {
     [sessions, now],
   );
 
+  // Base UI's Select.Value renders the label from `items`, not the raw
+  // value — without these maps the triggers show ids ("1") instead of names.
+  const eventItems = useMemo(
+    () =>
+      Object.fromEntries(
+        availableEvents.map((event) => [String(event.eventId), event.title]),
+      ),
+    [availableEvents],
+  );
+
+  const sessionItems = useMemo(
+    () =>
+      Object.fromEntries(
+        availableSessions.map((session) => [
+          String(session.attendanceId),
+          formatSessionLabel(session),
+        ]),
+      ),
+    [availableSessions],
+  );
+
   const stopQrTimers = useCallback(() => {
     if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
     if (countdownRef.current) clearInterval(countdownRef.current);
@@ -353,6 +374,7 @@ export default function ScanQR() {
             Event
           </label>
           <Select
+            items={eventItems}
             value={hasActiveEventSelection ? selectedEventId : ''}
             onValueChange={(v) => {
               setSelectedEventId(v ?? '');
@@ -385,6 +407,7 @@ export default function ScanQR() {
             Attendance session
           </label>
           <Select
+            items={sessionItems}
             value={hasActiveSessionSelection ? selectedAttendanceId : ''}
             onValueChange={(v) => {
               setSelectedAttendanceId(v ?? '');
