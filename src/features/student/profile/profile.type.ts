@@ -10,8 +10,6 @@ export interface StudentProfile {
   schoolStudentId: string;
   yearLevel: string;
   course: string;
-  semester?: string;
-  schoolYear?: string;
   photoUrl?: string;
   status: number;
 }

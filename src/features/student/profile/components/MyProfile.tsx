@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   BadgeCheck,
   BookOpen,
-  Calendar,
   Copy,
   GraduationCap,
-  KeyRound,
   Loader2,
   Mail,
 } from 'lucide-react';
@@ -106,7 +104,7 @@ export default function MyProfile() {
     <div className="flex-1 min-w-0 max-w-4xl">
       <div className="rounded-xl border border-border bg-popover overflow-hidden">
         {/* Cover band */}
-        <div className="h-24 bg-linear-to-r from-muted to-sky-100" />
+        <div className="h-24 bg-muted" />
 
         {/* Identity row */}
         <div className="px-6">
@@ -145,12 +143,13 @@ export default function MyProfile() {
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <InfoField label="First Name" value={profile.firstName} />
-              <InfoField
-                label="Middle Name"
-                value={profile.middleName || 'N/A'}
-              />
+              {profile.middleName && (
+                <InfoField label="Middle Name" value={profile.middleName} />
+              )}
               <InfoField label="Last Name" value={profile.lastName} />
-              <InfoField label="Suffix" value={profile.suffix || 'N/A'} />
+              {profile.suffix && (
+                <InfoField label="Suffix" value={profile.suffix} />
+              )}
             </div>
           </section>
 
@@ -172,11 +171,6 @@ export default function MyProfile() {
                     <Mail size={14} className="text-muted-foreground/60 shrink-0" />
                     {profile.email}
                   </span>
-                  {profile.emailVerified !== false && (
-                    <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30 shrink-0">
-                      Verified
-                    </Badge>
-                  )}
                 </div>
               </div>
               <div className="rounded-lg bg-muted border border-border px-4 py-3">
@@ -189,7 +183,7 @@ export default function MyProfile() {
                   </span>
                   <button
                     onClick={copyStudentId}
-                    className="text-muted-foreground/60 hover:text-foreground/70 transition-colors"
+                    className="-mr-1 rounded-lg p-2 text-muted-foreground/60 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label="Copy student ID"
                   >
                     <Copy size={14} />
@@ -207,12 +201,12 @@ export default function MyProfile() {
               <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
               Academic Information
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <InfoField
                 label="Program"
                 value={
                   <span className="flex items-center gap-1.5">
-                    <GraduationCap size={14} className="text-muted-foreground/60" />
+                    <GraduationCap size={14} className="text-muted-foreground/60 shrink-0" />
                     {profile.course}
                   </span>
                 }
@@ -221,52 +215,11 @@ export default function MyProfile() {
                 label="Year Level"
                 value={
                   <span className="flex items-center gap-1.5">
-                    <BookOpen size={14} className="text-muted-foreground/60" />
+                    <BookOpen size={14} className="text-muted-foreground/60 shrink-0" />
                     {profile.yearLevel}
                   </span>
                 }
               />
-              <InfoField
-                label="Semester"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-muted-foreground/60" />
-                    {profile.semester || 'N/A'}
-                  </span>
-                }
-              />
-              <InfoField
-                label="School Year"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-muted-foreground/60" />
-                    {profile.schoolYear || 'N/A'}
-                  </span>
-                }
-              />
-            </div>
-          </section>
-
-          <Separator />
-
-          {/* Account Security */}
-          <section>
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
-              Account Security
-            </h4>
-            <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3">
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-muted flex items-center justify-center">
-                  <KeyRound size={16} className="text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">Password</p>
-                  <p className="text-xs text-muted-foreground">
-                    Keep your account secure with a strong password.
-                  </p>
-                </div>
-              </div>
             </div>
           </section>
         </div>
