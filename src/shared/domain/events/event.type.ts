@@ -7,6 +7,8 @@ export interface Event {
   targetYearLevels: number[];
   /** Index-aligned with `targetYearLevels`; keeps deactivated targets readable. */
   targetYearLevelNames: string[];
+  /** Active sessions on the event; shown in the card header before expanding. */
+  sessionCount?: number;
 }
 
 export interface EventFormData {

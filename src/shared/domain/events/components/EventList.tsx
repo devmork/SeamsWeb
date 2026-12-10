@@ -357,6 +357,9 @@ export default function EventList() {
           {filtered.map((event) => {
             const isExpanded = expandedIds.has(event.eventId);
             const sessions = attendanceMap[event.eventId] ?? [];
+            const sessionCount = attendanceMap[event.eventId]
+              ? sessions.length
+              : event.sessionCount;
             const isLoadingSessions = loadingSessionsFor === event.eventId;
             const isDeletingEvent = deletingEventId === event.eventId;
 
@@ -384,8 +387,8 @@ export default function EventList() {
                       <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Layers size={11} />
-                          {sessions.length > 0 || isExpanded
-                            ? `${sessions.length} session${sessions.length !== 1 ? 's' : ''}`
+                          {sessionCount !== undefined
+                            ? `${sessionCount} session${sessionCount !== 1 ? 's' : ''}`
                             : '—'}
                         </span>
                       </div>
