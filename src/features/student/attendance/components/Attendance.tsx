@@ -18,6 +18,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   AttendanceMarkStatus,
   type AttendanceSessionMark,
   type EventAttendanceGroup,
@@ -104,6 +111,7 @@ export default function Attendance() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
 
   useEffect(() => {
     loadHistory();
@@ -132,10 +140,26 @@ export default function Attendance() {
     });
   };
 
+  // Departments present in the loaded events, for the header filter.
+  const departments = [
+    ...new Set(
+      groups
+        .map((g) => g.departmentName)
+        .filter((name): name is string => !!name),
+    ),
+  ].sort();
+  const activeDepartment = departments.includes(selectedDepartment)
+    ? selectedDepartment
+    : 'all';
+  const filteredGroups =
+    activeDepartment === 'all'
+      ? groups
+      : groups.filter((g) => g.departmentName === activeDepartment);
+
   return (
     <div className="flex-1 min-w-0">
       {/* Page header */}
-      <div className="mb-6 flex items-center justify-between rounded-xl bg-popover px-5 py-4 shadow-md ring-1 ring-border">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-popover px-5 py-4 shadow-md ring-1 ring-border">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
             <CalendarDays size={20} className="text-primary" />
@@ -145,10 +169,29 @@ export default function Attendance() {
             <p className="text-sm text-muted-foreground">Events &amp; session marks</p>
           </div>
         </div>
-        <Button variant="outline" onClick={loadHistory} disabled={isLoading}>
-          <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
-          Refresh
-        </Button>
+        <div className="flex items-center gap-2">
+          <Select
+            value={activeDepartment}
+            onValueChange={(v) => setSelectedDepartment(v ?? 'all')}
+            disabled={isLoading || departments.length === 0}
+          >
+            <SelectTrigger className="w-[200px]" aria-label="Filter by department">
+              <SelectValue placeholder="All departments" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All departments</SelectItem>
+              {departments.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button variant="outline" onClick={loadHistory} disabled={isLoading}>
+            <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -167,21 +210,25 @@ export default function Attendance() {
         </div>
       ) : (
         <>
-          {groups.length === 0 ? (
+          {filteredGroups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <FolderOpen size={28} className="text-primary" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-1">
-                No events yet
+                {groups.length === 0
+                  ? 'No events yet'
+                  : 'No events from this department'}
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm">
-                Once an event is created, it will show up here.
+                {groups.length === 0
+                  ? 'Once an event is created, it will show up here.'
+                  : 'Events from other departments are hidden by your filter.'}
               </p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {groups.map((group) => {
+              {filteredGroups.map((group) => {
                 const isExpanded = expandedIds.has(group.eventId);
                 const present = countByStatus(
                   group.sessions,
