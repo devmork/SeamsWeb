@@ -14,22 +14,23 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   BadgeCheck,
   BookOpen,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Copy,
   GraduationCap,
   Loader2,
   Mail,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import type { StudentProfile } from '../profile.type';
 import profileService from '../services/ProfileService';
 
 const VARIANTS = [
-  { key: 'A', name: 'Current card' },
+  { key: 'A', name: 'Reference design' },
   { key: 'B', name: 'Identity rail + fact list' },
   { key: 'C', name: 'Top band + three columns' },
 ] as const;
@@ -58,19 +59,21 @@ function getInitials(profile: StudentProfile) {
     .toUpperCase();
 }
 
-function InfoField({
+function TextField({
   label,
-  value,
+  children,
 }: {
   label: string;
-  value: React.ReactNode;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg bg-muted border border-border px-4 py-3">
+    <div className="min-w-0">
       <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
         {label}
       </p>
-      <p className="text-sm font-medium text-foreground">{value ?? 'N/A'}</p>
+      <p className="text-sm font-semibold text-foreground break-words">
+        {children}
+      </p>
     </div>
   );
 }
@@ -109,113 +112,122 @@ function CopyIdButton({ onCopy }: { onCopy: () => void }) {
   );
 }
 
-/** Variant A — the shipped layout, kept as the baseline to beat. */
+/**
+ * Variant A — reference redesign: greeting with refresh, identity card with
+ * program/year/verified chips, then two flat info cards. Only fields the
+ * profile model actually carries are shown (no RFID, semester, or member
+ * date — the app has no such data), and the password banner is omitted
+ * because there is no change-password support behind it.
+ */
 function ProfileVariantA({
   profile,
   onCopy,
+  onRefresh,
+  isRefreshing,
 }: {
   profile: StudentProfile;
   onCopy: () => void;
+  onRefresh: () => void;
+  isRefreshing: boolean;
 }) {
+  const chipClass =
+    'inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground';
+
   return (
-    <div className="rounded-xl border border-border bg-popover overflow-hidden">
-      <div className="h-24 bg-muted" />
-      <div className="px-6">
-        <div className="flex items-start justify-between -mt-10">
-          <div className="flex items-end gap-4">
-            <div className="size-20 rounded-2xl bg-primary border-4 border-background shadow-md flex items-center justify-center text-primary-foreground text-2xl font-bold">
-              {getInitials(profile)}
-            </div>
-            <div className="pb-1">
-              <h1 className="text-xl font-bold text-foreground">
-                {getFullName(profile)}
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                ID: {profile.schoolStudentId}
-              </p>
-            </div>
-          </div>
-          <Badge variant="success" className="mt-12 flex items-center gap-1">
-            <BadgeCheck size={12} />
-            Verified student
-          </Badge>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-foreground">
+            Hi,{' '}
+            <span className="text-primary uppercase">{profile.firstName}</span>
+            !
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Here&apos;s your student profile in Seams.
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground mt-4">
-          Account information is read-only. Contact your administrator if any
-          detail needs correction.
-        </p>
+        <Button
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          aria-busy={isRefreshing}
+          className="gap-2"
+        >
+          <RefreshCw
+            size={16}
+            className={isRefreshing ? 'animate-spin' : ''}
+          />
+          Refresh
+        </Button>
       </div>
 
-      <div className="grid gap-6 px-6 pb-6 pt-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-6">
-          <section>
-            <SectionTitle>Personal Information</SectionTitle>
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-              <InfoField label="First Name" value={profile.firstName} />
-              {profile.middleName && (
-                <InfoField label="Middle Name" value={profile.middleName} />
-              )}
-              <InfoField label="Last Name" value={profile.lastName} />
-              {profile.suffix && (
-                <InfoField label="Suffix" value={profile.suffix} />
-              )}
-            </div>
-          </section>
-
-          <Separator />
-
-          <section>
-            <SectionTitle>Contact &amp; Identification</SectionTitle>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-lg bg-muted border border-border px-4 py-3">
-                <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
-                  Email Address
-                </p>
-                <span className="text-sm font-medium text-foreground flex items-center gap-1.5 truncate">
-                  <Mail size={14} className="text-muted-foreground/60 shrink-0" />
-                  {profile.email}
-                </span>
-              </div>
-              <div className="rounded-lg bg-muted border border-border px-4 py-3">
-                <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
-                  Student ID
-                </p>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-foreground">
-                    {profile.schoolStudentId}
-                  </span>
-                  <CopyIdButton onCopy={onCopy} />
-                </div>
-              </div>
-            </div>
-          </section>
+      <div className="flex flex-col gap-5 rounded-xl border border-border bg-popover p-6 sm:flex-row">
+        <div className="size-24 shrink-0 rounded-2xl border-2 border-border bg-muted flex items-center justify-center text-3xl font-bold text-muted-foreground/70">
+          {getInitials(profile)}
         </div>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            ID {profile.schoolStudentId}
+          </p>
+          <h2 className="mt-1 text-2xl font-extrabold uppercase text-foreground">
+            {getFullName(profile)}
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className={chipClass}>
+              <GraduationCap
+                size={13}
+                className="text-muted-foreground shrink-0"
+              />
+              {profile.course}
+            </span>
+            <span className={chipClass}>
+              <CalendarDays
+                size={13}
+                className="text-muted-foreground shrink-0"
+              />
+              {profile.yearLevel}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              Verified student
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-3">
+            Account information is read-only. Contact your administrator if any
+            detail needs correction.
+          </p>
+        </div>
+      </div>
 
-        <aside className="min-w-0 lg:border-l lg:border-border lg:pl-6">
-          <section>
-            <SectionTitle>Academic Information</SectionTitle>
-            <div className="grid gap-3">
-              <InfoField
-                label="Program"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <GraduationCap size={14} className="text-muted-foreground/60 shrink-0" />
-                    {profile.course}
-                  </span>
-                }
-              />
-              <InfoField
-                label="Year Level"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <BookOpen size={14} className="text-muted-foreground/60 shrink-0" />
-                    {profile.yearLevel}
-                  </span>
-                }
-              />
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <section className="rounded-xl border border-border bg-popover p-6">
+          <SectionTitle>Personal Information</SectionTitle>
+          <div className="space-y-4">
+            <TextField label="Full Name">
+              {[profile.firstName, profile.middleName]
+                .filter(Boolean)
+                .join(' ')}
+            </TextField>
+            <div className="grid grid-cols-2 gap-4">
+              <TextField label="Last Name">{profile.lastName}</TextField>
+              {profile.suffix && (
+                <TextField label="Suffix">{profile.suffix}</TextField>
+              )}
             </div>
-          </section>
-        </aside>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-border bg-popover p-6">
+          <SectionTitle>Contact &amp; Identification</SectionTitle>
+          <div className="space-y-4">
+            <TextField label="Email Address">{profile.email}</TextField>
+            <TextField label="Student ID">
+              <span className="inline-flex items-center gap-1">
+                {profile.schoolStudentId}
+                <CopyIdButton onCopy={onCopy} />
+              </span>
+            </TextField>
+          </div>
+        </section>
       </div>
     </div>
   );
@@ -474,6 +486,7 @@ function PrototypeSwitcher({
 export default function MyProfile() {
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [variant, setVariant] = useState<VariantKey>(() => {
     const param = new URLSearchParams(window.location.search).get('variant');
@@ -484,17 +497,35 @@ export default function MyProfile() {
     loadProfile();
   }, []);
 
+  const fetchProfile = async () => {
+    const data = await profileService.getMyProfile();
+    setProfile(data);
+  };
+
   const loadProfile = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await profileService.getMyProfile();
-      setProfile(data);
+      await fetchProfile();
     } catch {
       setError('Failed to load your profile. Please try again.');
       toast.error('Failed to load your profile.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // In-place refresh: keep the rendered profile, spin the button, and only
+  // toast on failure instead of replacing the page with the error state.
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await fetchProfile();
+    } catch {
+      toast.error('Failed to refresh your profile.');
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -538,7 +569,12 @@ export default function MyProfile() {
   return (
     <div className="flex-1 min-w-0">
       {(!isPrototype || variant === 'A') && (
-        <ProfileVariantA profile={profile} onCopy={copyStudentId} />
+        <ProfileVariantA
+          profile={profile}
+          onCopy={copyStudentId}
+          onRefresh={handleRefresh}
+          isRefreshing={isRefreshing}
+        />
       )}
       {isPrototype && variant === 'B' && (
         <ProfileVariantB profile={profile} onCopy={copyStudentId} />
