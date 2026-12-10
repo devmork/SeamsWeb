@@ -716,14 +716,14 @@ export default function ScanAttendance() {
         </Card>
 
         {/* Instructions */}
-        <aside className="flex h-full flex-col gap-5">
-          <Card className="flex h-full flex-col">
+        <aside className="flex flex-col gap-5">
+          <Card>
             <CardHeader>
               <CardTitle className="text-foreground">How to scan</CardTitle>
               <CardDescription>Four quick steps.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col">
-              <ol className="flex flex-1 flex-col justify-between gap-4">
+            <CardContent>
+              <ol className="flex flex-col gap-4">
                 {SCAN_STEPS.map((step, index) => {
                   const StepIcon = step.icon;
                   return (
