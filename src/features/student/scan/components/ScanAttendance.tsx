@@ -5,6 +5,7 @@ import {
   Check,
   CircleAlert,
   CircleCheck,
+  ClipboardCheck,
   Clock,
   Hand,
   LoaderCircle,
@@ -142,6 +143,11 @@ const SCAN_STEPS = [
     icon: CircleCheck,
     title: 'Wait for confirmation',
     body: 'The camera pauses automatically as soon as a code is read.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Verify your record',
+    body: 'Your mark appears in Attendance history. If it is missing, scan again while the session is ongoing.',
   },
 ];
 
@@ -714,7 +720,7 @@ export default function ScanAttendance() {
           <Card className="flex h-full flex-col">
             <CardHeader>
               <CardTitle className="text-foreground">How to scan</CardTitle>
-              <CardDescription>Three quick steps.</CardDescription>
+              <CardDescription>Four quick steps.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col">
               <ol className="flex flex-1 flex-col justify-between gap-4">
