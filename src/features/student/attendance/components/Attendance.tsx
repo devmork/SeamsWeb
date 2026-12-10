@@ -22,19 +22,7 @@ import {
   type EventAttendanceGroup,
 } from '../attendance.type';
 import { attendanceService } from '..';
-import {
-  formatSessionDate,
-  formatTimeOfDay,
-} from '@/shared/domain/attendances/session-time';
-
-function formatDate(date: string) {
-  return formatSessionDate(date, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
+import { formatTimeOfDay } from '@/shared/domain/attendances/session-time';
 
 function formatTime(time: string) {
   return formatTimeOfDay(time);
@@ -199,12 +187,6 @@ export default function Attendance() {
                             {group.eventTitle}
                           </p>
                           <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
-                            {group.date && (
-                              <span className="flex items-center gap-1">
-                                <CalendarDays size={11} />
-                                {formatDate(group.date)}
-                              </span>
-                            )}
                             {group.departmentName && (
                               <span className="flex items-center gap-1">
                                 <Building2 size={11} />
