@@ -343,97 +343,86 @@ export default function ScanQR() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <p className="text-xs font-semibold tracking-[0.125px] text-muted-foreground">Department Officer Portal</p>
-        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] mt-1 text-foreground">Session QR</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Display the rotating QR for students to scan, and watch arrivals as
-          they happen.
-        </p>
+      {/* Session picker — plain filter row above the monitor, not boxed. */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="officer-event"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Event
+          </label>
+          <Select
+            value={hasActiveEventSelection ? selectedEventId : ''}
+            onValueChange={(v) => {
+              setSelectedEventId(v ?? '');
+              setIsPaused(false);
+            }}
+            disabled={loadingEvents}
+          >
+            <SelectTrigger id="officer-event">
+              <SelectValue
+                placeholder={
+                  loadingEvents ? 'Loading events…' : 'Choose an event'
+                }
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {availableEvents.map((event) => (
+                <SelectItem key={event.eventId} value={String(event.eventId)}>
+                  {event.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="officer-session"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Attendance session
+          </label>
+          <Select
+            value={hasActiveSessionSelection ? selectedAttendanceId : ''}
+            onValueChange={(v) => {
+              setSelectedAttendanceId(v ?? '');
+              setIsPaused(false);
+            }}
+            disabled={!hasActiveEventSelection || loadingSessions}
+          >
+            <SelectTrigger id="officer-session">
+              <SelectValue
+                placeholder={
+                  !selectedEventId
+                    ? 'Select an event first'
+                    : loadingSessions
+                      ? 'Loading sessions…'
+                      : 'Choose a session'
+                }
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {availableSessions.map((session) => (
+                <SelectItem
+                  key={session.attendanceId}
+                  value={String(session.attendanceId)}
+                >
+                  <span className="flex items-center gap-2">
+                    {session.logType?.toLowerCase().includes('out') ? (
+                      <LogOut className="h-3.5 w-3.5 text-muted-foreground" />
+                    ) : (
+                      <LogIn className="h-3.5 w-3.5 text-muted-foreground" />
+                    )}
+                    {formatSessionLabel(session)}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
-
-      {/* Session picker — the Operate part, kept compact above the monitor. */}
-      <Card>
-        <CardContent className="grid gap-4 p-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="officer-event"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              Event
-            </label>
-            <Select
-              value={hasActiveEventSelection ? selectedEventId : ''}
-              onValueChange={(v) => {
-                setSelectedEventId(v ?? '');
-                setIsPaused(false);
-              }}
-              disabled={loadingEvents}
-            >
-              <SelectTrigger id="officer-event">
-                <SelectValue
-                  placeholder={
-                    loadingEvents ? 'Loading events…' : 'Choose an event'
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {availableEvents.map((event) => (
-                  <SelectItem key={event.eventId} value={String(event.eventId)}>
-                    {event.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="officer-session"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              Attendance session
-            </label>
-            <Select
-              value={hasActiveSessionSelection ? selectedAttendanceId : ''}
-              onValueChange={(v) => {
-                setSelectedAttendanceId(v ?? '');
-                setIsPaused(false);
-              }}
-              disabled={!hasActiveEventSelection || loadingSessions}
-            >
-              <SelectTrigger id="officer-session">
-                <SelectValue
-                  placeholder={
-                    !selectedEventId
-                      ? 'Select an event first'
-                      : loadingSessions
-                        ? 'Loading sessions…'
-                        : 'Choose a session'
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {availableSessions.map((session) => (
-                  <SelectItem
-                    key={session.attendanceId}
-                    value={String(session.attendanceId)}
-                  >
-                    <span className="flex items-center gap-2">
-                      {session.logType?.toLowerCase().includes('out') ? (
-                        <LogOut className="h-3.5 w-3.5 text-muted-foreground" />
-                      ) : (
-                        <LogIn className="h-3.5 w-3.5 text-muted-foreground" />
-                      )}
-                      {formatSessionLabel(session)}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* QR stage — the focal object. */}
