@@ -21,7 +21,6 @@ import {
   GraduationCap,
   Loader2,
   Mail,
-  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -113,7 +112,7 @@ function CopyIdButton({ onCopy }: { onCopy: () => void }) {
 }
 
 /**
- * Variant A — reference redesign: greeting with refresh, identity card with
+ * Variant A — reference redesign: greeting, identity card with
  * program/year/verified chips, then two flat info cards. Only fields the
  * profile model actually carries are shown (no RFID, semester, or member
  * date — the app has no such data), and the password banner is omitted
@@ -122,42 +121,23 @@ function CopyIdButton({ onCopy }: { onCopy: () => void }) {
 function ProfileVariantA({
   profile,
   onCopy,
-  onRefresh,
-  isRefreshing,
 }: {
   profile: StudentProfile;
   onCopy: () => void;
-  onRefresh: () => void;
-  isRefreshing: boolean;
 }) {
   const chipClass =
     'inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground';
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-foreground">
-            Hi,{' '}
-            <span className="text-primary uppercase">{profile.firstName}</span>
-            !
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Here&apos;s your student profile in Seams.
-          </p>
-        </div>
-        <Button
-          onClick={onRefresh}
-          disabled={isRefreshing}
-          aria-busy={isRefreshing}
-          className="gap-2"
-        >
-          <RefreshCw
-            size={16}
-            className={isRefreshing ? 'animate-spin' : ''}
-          />
-          Refresh
-        </Button>
+      <div>
+        <h1 className="text-2xl font-extrabold text-foreground">
+          Hi,{' '}
+          <span className="text-primary uppercase">{profile.firstName}</span>!
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Here&apos;s your student profile in Seams.
+        </p>
       </div>
 
       <div className="flex flex-col gap-5 rounded-xl border border-border bg-popover p-6 sm:flex-row">
@@ -191,10 +171,6 @@ function ProfileVariantA({
               Verified student
             </span>
           </div>
-          <p className="text-sm text-muted-foreground mt-3">
-            Account information is read-only. Contact your administrator if any
-            detail needs correction.
-          </p>
         </div>
       </div>
 
@@ -209,9 +185,9 @@ function ProfileVariantA({
             </TextField>
             <div className="grid grid-cols-2 gap-4">
               <TextField label="Last Name">{profile.lastName}</TextField>
-              {profile.suffix && (
-                <TextField label="Suffix">{profile.suffix}</TextField>
-              )}
+              <TextField label="Suffix">
+                {profile.suffix || 'N/A'}
+              </TextField>
             </div>
           </div>
         </section>
@@ -486,7 +462,6 @@ function PrototypeSwitcher({
 export default function MyProfile() {
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [variant, setVariant] = useState<VariantKey>(() => {
     const param = new URLSearchParams(window.location.search).get('variant');
@@ -512,20 +487,6 @@ export default function MyProfile() {
       toast.error('Failed to load your profile.');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  // In-place refresh: keep the rendered profile, spin the button, and only
-  // toast on failure instead of replacing the page with the error state.
-  const handleRefresh = async () => {
-    if (isRefreshing) return;
-    setIsRefreshing(true);
-    try {
-      await fetchProfile();
-    } catch {
-      toast.error('Failed to refresh your profile.');
-    } finally {
-      setIsRefreshing(false);
     }
   };
 
@@ -569,12 +530,7 @@ export default function MyProfile() {
   return (
     <div className="flex-1 min-w-0">
       {(!isPrototype || variant === 'A') && (
-        <ProfileVariantA
-          profile={profile}
-          onCopy={copyStudentId}
-          onRefresh={handleRefresh}
-          isRefreshing={isRefreshing}
-        />
+        <ProfileVariantA profile={profile} onCopy={copyStudentId} />
       )}
       {isPrototype && variant === 'B' && (
         <ProfileVariantB profile={profile} onCopy={copyStudentId} />
