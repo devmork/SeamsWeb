@@ -1,6 +1,8 @@
 export interface Event {
   eventId: number;
   title: string;
+  /** Program ids; empty means visible to all students. */
+  targetPrograms: number[];
   /** Year-level ids; empty means visible to all students. */
   targetYearLevels: number[];
   /** Index-aligned with `targetYearLevels`; keeps deactivated targets readable. */
@@ -9,5 +11,6 @@ export interface Event {
 
 export interface EventFormData {
   title: string;
+  targetPrograms: number[];
   targetYearLevels: number[];
 }
