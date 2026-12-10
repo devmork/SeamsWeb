@@ -22,7 +22,9 @@
   "menuColor": "default",
   "menuAccent": "subtle",
   "registries": {
+    "@acme": "https://acme.com/r/{name}.json",
     "@magicui": "https://magicui.design/r/{name}",
-    "@animate-ui": "https://animate-ui.com/r/{name}.json"
+    "@animate-ui": "https://animate-ui.com/r/{name}.json",
+    "@aceternity": "https://ui.aceternity.com/registry/{name}.json"
   }
 }
