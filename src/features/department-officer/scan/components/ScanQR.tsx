@@ -43,7 +43,7 @@ import {
 } from '../attendance-record.types';
 
 function formatSessionLabel(session: Attendance): string {
-  return `${session.title} — ${formatDate(session.date)}, ${formatTime(session.startTime)}`;
+  return `${session.title} — ${formatDate(session.date)}, ${formatTime(session.startTime)} – ${formatTime(session.endTime)}`;
 }
 
 function hasSessionEnded(session: Attendance, now: number): boolean {
@@ -399,7 +399,7 @@ export default function ScanQR() {
           </Select>
         </div>
 
-        <div className="flex w-full flex-col gap-1.5 sm:w-80">
+        <div className="flex w-full flex-col gap-1.5 sm:w-96">
           <label
             htmlFor="officer-session"
             className="text-xs font-medium text-muted-foreground"
