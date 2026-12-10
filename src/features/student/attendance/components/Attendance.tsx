@@ -174,10 +174,15 @@ export default function Attendance() {
             onValueChange={(v) => setSelectedDepartment(v ?? 'all')}
             disabled={isLoading || departments.length === 0}
           >
-            <SelectTrigger className="w-[200px]" aria-label="Filter by department">
-              {activeDepartment === 'all'
-                ? 'All departments'
-                : activeDepartment}
+            <SelectTrigger
+              className="w-[200px] min-w-0"
+              aria-label="Filter by department"
+            >
+              <span className="min-w-0 flex-1 truncate text-left">
+                {activeDepartment === 'all'
+                  ? 'All departments'
+                  : activeDepartment}
+              </span>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All departments</SelectItem>
