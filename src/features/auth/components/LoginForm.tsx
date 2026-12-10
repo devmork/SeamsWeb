@@ -62,24 +62,24 @@ export default function LoginForm() {
     loginMutation.mutate(values);
   };
 
-  return (
-    <AuthLayout
-      footer={
-        <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{' '}
-          <Link
-            to="/signup"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Create account
-          </Link>
-        </p>
-      }
-    >
-      <div className="flex flex-col gap-1">
+  const footer = (
+    <p className="text-center text-sm text-muted-foreground">
+      Don&apos;t have an account?{' '}
+      <Link
+        to="/signup"
+        className="font-medium text-foreground underline-offset-4 hover:underline"
+      >
+        Create account
+      </Link>
+    </p>
+  );
+
+  const content = (
+    <>
+      <div className="flex flex-col gap-1 text-center">
         <h1 className="text-[22px] font-semibold leading-[1.3] tracking-[-0.3px]">Welcome back!</h1>
         <p className="text-sm leading-normal text-foreground/70">
-          School Event Attendance Management System
+          Log in to your Seams account
         </p>
       </div>
 
@@ -157,6 +157,8 @@ export default function LoginForm() {
           </Field>
         </FieldGroup>
       </form>
-    </AuthLayout>
+    </>
   );
+
+  return <AuthLayout footer={footer}>{content}</AuthLayout>;
 }
