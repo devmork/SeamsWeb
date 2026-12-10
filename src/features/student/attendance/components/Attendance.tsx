@@ -22,7 +22,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from '@/components/ui/select';
 import {
   AttendanceMarkStatus,
@@ -176,7 +175,9 @@ export default function Attendance() {
             disabled={isLoading || departments.length === 0}
           >
             <SelectTrigger className="w-[200px]" aria-label="Filter by department">
-              <SelectValue placeholder="All departments" />
+              {activeDepartment === 'all'
+                ? 'All departments'
+                : activeDepartment}
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All departments</SelectItem>
