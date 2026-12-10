@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Plus,
   CalendarDays,
@@ -15,6 +15,8 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
+import { activeProgramsQuery } from '@/features/super-admin/programs-year-levels';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -72,6 +74,20 @@ function statusBadgeClass(status: TemporalStatus): string {
   }
 }
 
+/** Display abbreviation for header chips: significant-word initials (BSIT). */
+function abbreviateProgram(name: string): string {
+  const trimmed = name.trim();
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return trimmed;
+  const stopWords = new Set(['of', 'in', 'and', 'the', 'for', 'a', 'an']);
+  const initials = words
+    .filter((w) => !stopWords.has(w.toLowerCase()))
+    .map((w) => w.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase())
+    .filter(Boolean)
+    .join('');
+  return initials.length >= 2 ? initials : trimmed;
+}
+
 const STATUS_LABEL: Record<TemporalStatus, string> = {
   upcoming: 'Upcoming',
   ongoing: 'Ongoing',
@@ -92,6 +108,18 @@ export default function EventList() {
   const [error, setError] = useState<string | null>(null);
   // Re-evaluated every minute so Upcoming → Ongoing → Ended flips live.
   const [now, setNow] = useState(() => Date.now());
+  // Program names for header chips; deactivated saved programs keep the #id
+  // fallback (the API carries ids only), matching the event dialog.
+  const { data: activePrograms } = useQuery(activeProgramsQuery);
+  const programLabel = useMemo(() => {
+    const byId = new Map(
+      (activePrograms ?? []).map((p) => [p.programId, p.name]),
+    );
+    return (id: number) => {
+      const name = byId.get(id);
+      return name ? abbreviateProgram(name) : `#${id}`;
+    };
+  }, [activePrograms]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -357,6 +385,9 @@ export default function EventList() {
           {filtered.map((event) => {
             const isExpanded = expandedIds.has(event.eventId);
             const sessions = attendanceMap[event.eventId] ?? [];
+            const sessionCount = attendanceMap[event.eventId]
+              ? sessions.length
+              : event.sessionCount;
             const isLoadingSessions = loadingSessionsFor === event.eventId;
             const isDeletingEvent = deletingEventId === event.eventId;
 
@@ -381,13 +412,68 @@ export default function EventList() {
                       <p className="font-semibold text-foreground truncate">
                         {event.title}
                       </p>
-                      <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Layers size={11} />
-                          {sessions.length > 0 || isExpanded
-                            ? `${sessions.length} session${sessions.length !== 1 ? 's' : ''}`
-                            : '—'}
-                        </span>
+                      <div className="mt-1 flex flex-col gap-1 text-xs">
+                        <p className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
+                          <span className="shrink-0 sm:w-24 text-muted-foreground">
+                            Sessions
+                          </span>
+                          <span className="flex min-w-0 flex-1 items-center gap-1 font-medium text-foreground">
+                            <Layers size={11} />
+                            {sessionCount !== undefined
+                              ? `${sessionCount} session${sessionCount !== 1 ? 's' : ''}`
+                              : '—'}
+                          </span>
+                        </p>
+                        <p className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2">
+                          <span className="shrink-0 sm:w-24 pt-0.5 text-muted-foreground">
+                            Programs
+                          </span>
+                          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                            {(event.targetPrograms ?? []).length === 0 ? (
+                              <Badge
+                                variant="outline"
+                                className="border-dashed text-[11px] font-medium text-muted-foreground"
+                              >
+                                All programs
+                              </Badge>
+                            ) : (
+                              (event.targetPrograms ?? []).map((id) => (
+                                <Badge
+                                  key={`program-${id}`}
+                                  variant="secondary"
+                                  className="text-[11px] font-medium"
+                                >
+                                  {programLabel(id)}
+                                </Badge>
+                              ))
+                            )}
+                          </span>
+                        </p>
+                        <p className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2">
+                          <span className="shrink-0 sm:w-24 pt-0.5 text-muted-foreground">
+                            Year Level
+                          </span>
+                          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                            {(event.targetYearLevels ?? []).length === 0 ? (
+                              <Badge
+                                variant="outline"
+                                className="border-dashed text-[11px] font-medium text-muted-foreground"
+                              >
+                                All year levels
+                              </Badge>
+                            ) : (
+                              (event.targetYearLevels ?? []).map((id, i) => (
+                                <Badge
+                                  key={`year-${id}`}
+                                  variant="outline"
+                                  className="text-[11px] font-medium"
+                                >
+                                  {event.targetYearLevelNames?.[i] ?? `#${id}`}
+                                </Badge>
+                              ))
+                            )}
+                          </span>
+                        </p>
                       </div>
                     </div>
 
