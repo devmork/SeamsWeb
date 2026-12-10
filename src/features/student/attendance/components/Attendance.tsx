@@ -168,14 +168,14 @@ export default function Attendance() {
             <p className="text-sm text-muted-foreground">Events &amp; session marks</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
           <Select
             value={activeDepartment}
             onValueChange={(v) => setSelectedDepartment(v ?? 'all')}
             disabled={isLoading || departments.length === 0}
           >
             <SelectTrigger
-              className="w-[200px] min-w-0"
+              className="w-full min-w-0 max-w-[420px]"
               aria-label="Filter by department"
             >
               <span className="min-w-0 flex-1 truncate text-left">
