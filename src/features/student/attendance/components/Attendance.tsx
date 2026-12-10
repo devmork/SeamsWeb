@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2,
-  CalendarCheck,
   CalendarDays,
   CheckCircle2,
   ChevronDown,
@@ -121,14 +120,6 @@ export default function Attendance() {
     });
   };
 
-  const totals = useMemo(() => {
-    const allSessions = groups.flatMap((g) => g.sessions);
-    return {
-      present: countByStatus(allSessions, AttendanceMarkStatus.Present),
-      absent: countByStatus(allSessions, AttendanceMarkStatus.Absent),
-    };
-  }, [groups]);
-
   return (
     <div className="flex-1 min-w-0">
       {/* Page header */}
@@ -164,26 +155,6 @@ export default function Attendance() {
         </div>
       ) : (
         <>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-                <CalendarCheck size={14} className="text-primary" />
-                My Events &amp; Attendance
-              </h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Expand an event to view every session and your mark.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30">
-                {totals.present} present
-              </Badge>
-              <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30">
-                {totals.absent} absent
-              </Badge>
-            </div>
-          </div>
-
           {groups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -193,8 +164,7 @@ export default function Attendance() {
                 No events yet
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm">
-                Once an event with an attendance session is created, it will
-                show up here.
+                Once an event is created, it will show up here.
               </p>
             </div>
           ) : (
@@ -208,14 +178,6 @@ export default function Attendance() {
                 const absent = countByStatus(
                   group.sessions,
                   AttendanceMarkStatus.Absent,
-                );
-                const upcoming = countByStatus(
-                  group.sessions,
-                  AttendanceMarkStatus.Upcoming,
-                );
-                const ongoing = countByStatus(
-                  group.sessions,
-                  AttendanceMarkStatus.Ongoing,
                 );
 
                 return (
@@ -237,10 +199,12 @@ export default function Attendance() {
                             {group.eventTitle}
                           </p>
                           <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <CalendarDays size={11} />
-                              {formatDate(group.date)}
-                            </span>
+                            {group.date && (
+                              <span className="flex items-center gap-1">
+                                <CalendarDays size={11} />
+                                {formatDate(group.date)}
+                              </span>
+                            )}
                             {group.departmentName && (
                               <span className="flex items-center gap-1">
                                 <Building2 size={11} />
@@ -256,26 +220,6 @@ export default function Attendance() {
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          {present > 0 && (
-                            <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30">
-                              {present} present
-                            </Badge>
-                          )}
-                          {absent > 0 && (
-                            <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30">
-                              {absent} absent
-                            </Badge>
-                          )}
-                          {upcoming > 0 && (
-                            <Badge className="bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30">
-                              {upcoming} upcoming
-                            </Badge>
-                          )}
-                          {ongoing > 0 && (
-                            <Badge className="bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30">
-                              {ongoing} ongoing
-                            </Badge>
-                          )}
                           {isExpanded ? (
                             <ChevronUp size={16} className="text-muted-foreground/60" />
                           ) : (
@@ -286,6 +230,21 @@ export default function Attendance() {
 
                       {isExpanded && (
                         <div className="border-t border-border bg-muted/50 px-4 py-3 flex flex-col gap-2">
+                          {/* This event's own present/absent counters */}
+                          <div className="flex gap-2">
+                            <div className="flex-1 rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-2 text-center">
+                              <p className="text-base font-semibold leading-tight text-emerald-700">
+                                {present}
+                              </p>
+                              <p className="text-xs text-emerald-700">present</p>
+                            </div>
+                            <div className="flex-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center">
+                              <p className="text-base font-semibold leading-tight text-destructive">
+                                {absent}
+                              </p>
+                              <p className="text-xs text-destructive">absent</p>
+                            </div>
+                          </div>
                           {group.sessions.length === 0 ? (
                             <div className="text-center py-4 text-sm text-muted-foreground/60">
                               No attendance sessions scheduled yet.
