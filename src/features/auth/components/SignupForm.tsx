@@ -124,7 +124,7 @@ function PersonalInfoStep({
 
   return (
     <FieldGroup>
-      <div className="mb-4">
+      <div className="mb-4 text-center">
         <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">Create an account</h1>
         <p className="text-sm text-muted-foreground">
           Fill out the fields to get started.
@@ -283,7 +283,7 @@ function SchoolInfoStep({
 
   return (
     <FieldGroup>
-      <div className="mb-4">
+      <div className="mb-4 text-center">
         <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">Create an account</h1>
         <p className="text-sm text-muted-foreground">
           Fill out the fields to get started.
@@ -442,7 +442,7 @@ function ReviewStep({
 
   return (
     <FieldGroup>
-      <div className="mb-4">
+      <div className="mb-4 text-center">
         <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.5px]">Create an account</h1>
         <p className="text-sm text-muted-foreground">
           Fill out the fields to get started.

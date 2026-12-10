@@ -13,6 +13,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { BackgroundRippleEffect } from '@/components/ui/background-ripple-effect';
 
 const CODE_LENGTH = 6;
 const RESEND_SECONDS = 30;
@@ -116,10 +117,19 @@ export default function VerifyEmail() {
   };
 
   return (
-    <div className="relative flex min-h-svh flex-col bg-background">
+    <div className="relative flex min-h-svh flex-col overflow-hidden bg-background">
+      <BackgroundRippleEffect
+        cellSize={56}
+        className="[mask-image:radial-gradient(ellipse_65%_60%_at_50%_45%,transparent_30%,black_75%)]"
+      />
       {/* Center content */}
-      <div className="flex flex-1 items-center justify-center px-6">
-        <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
+      <div className="pointer-events-none relative z-10 flex flex-1 items-center justify-center px-6">
+        <div className="pointer-events-auto flex w-full max-w-md flex-col items-center gap-6 text-center">
+          <img
+            src="/assets/logos/dmc-logo-normal.png"
+            alt="DMC College Foundation Dipolog seal"
+            className="h-20 w-20 object-contain"
+          />
           <p className="text-sm text-muted-foreground">
             Please enter the verification code we sent to
             <br />
@@ -160,7 +170,7 @@ export default function VerifyEmail() {
       </div>
 
       {/* Footer */}
-      <div className="px-6 pb-8 text-center text-xs text-muted-foreground">
+      <div className="relative z-10 px-6 pb-8 text-center text-xs text-muted-foreground">
         <p>
           Already have an account?{' '}
           <Link
