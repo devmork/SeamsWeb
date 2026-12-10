@@ -365,8 +365,8 @@ export default function ScanQR() {
   return (
     <div className="flex flex-col gap-5">
       {/* Session picker — plain filter row above the monitor, not boxed. */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap gap-4">
+        <div className="flex w-full flex-col gap-1.5 sm:w-72">
           <label
             htmlFor="officer-event"
             className="text-xs font-medium text-muted-foreground"
@@ -382,7 +382,7 @@ export default function ScanQR() {
             }}
             disabled={loadingEvents}
           >
-            <SelectTrigger id="officer-event">
+            <SelectTrigger id="officer-event" className="w-full">
               <SelectValue
                 placeholder={
                   loadingEvents ? 'Loading events…' : 'Choose an event'
@@ -399,7 +399,7 @@ export default function ScanQR() {
           </Select>
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex w-full flex-col gap-1.5 sm:w-80">
           <label
             htmlFor="officer-session"
             className="text-xs font-medium text-muted-foreground"
@@ -415,7 +415,7 @@ export default function ScanQR() {
             }}
             disabled={!hasActiveEventSelection || loadingSessions}
           >
-            <SelectTrigger id="officer-session">
+            <SelectTrigger id="officer-session" className="w-full">
               <SelectValue
                 placeholder={
                   !selectedEventId
