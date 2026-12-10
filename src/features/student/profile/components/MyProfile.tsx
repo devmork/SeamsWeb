@@ -174,7 +174,7 @@ function ProfileVariantA({
         </div>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-xl border border-border bg-popover p-6">
           <SectionTitle>Personal Information</SectionTitle>
           <div className="space-y-4">
