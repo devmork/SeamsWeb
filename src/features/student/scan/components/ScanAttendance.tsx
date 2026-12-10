@@ -209,7 +209,6 @@ async function resolveScanDetails(
       if (session) {
         return {
           eventTitle: group.eventTitle,
-          session: session.session,
           startTime: session.startTime,
           endTime: session.endTime,
         };
@@ -641,9 +640,6 @@ export default function ScanAttendance() {
                     <div className="flex flex-col gap-0.5">
                       <p className="text-sm font-medium text-foreground">
                         {scanPhase.details.eventTitle}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {scanPhase.details.session}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         Recorded at{' '}

@@ -467,7 +467,6 @@ export default function ScanQR() {
                     {formatTime(selectedAttendance.startTime)} –{' '}
                     {formatTime(selectedAttendance.endTime)}
                   </span>
-                  <Badge variant="outline">{selectedAttendance.session}</Badge>
                 </>
               ) : (
                 'Select an event and session to start.'
