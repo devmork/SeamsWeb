@@ -22,7 +22,19 @@ import {
   type EventAttendanceGroup,
 } from '../attendance.type';
 import { attendanceService } from '..';
-import { formatTimeOfDay } from '@/shared/domain/attendances/session-time';
+import {
+  formatSessionDate,
+  formatTimeOfDay,
+} from '@/shared/domain/attendances/session-time';
+
+function formatDate(date: string) {
+  return formatSessionDate(date, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
 
 function formatTime(time: string) {
   return formatTimeOfDay(time);
@@ -253,10 +265,16 @@ export default function Attendance() {
                                     <p className="font-medium text-sm text-foreground truncate">
                                       {session.session}
                                     </p>
-                                    <span className="text-xs text-muted-foreground/60 flex items-center gap-1 mt-0.5">
-                                      <Clock size={11} />
-                                      {formatTime(session.startTime)} –{' '}
-                                      {formatTime(session.endTime)}
+                                    <span className="text-xs text-muted-foreground/60 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+                                      <span className="inline-flex items-center gap-1">
+                                        <CalendarDays size={11} />
+                                        {formatDate(session.date)}
+                                      </span>
+                                      <span className="inline-flex items-center gap-1">
+                                        <Clock size={11} />
+                                        {formatTime(session.startTime)} –{' '}
+                                        {formatTime(session.endTime)}
+                                      </span>
                                     </span>
                                   </div>
 

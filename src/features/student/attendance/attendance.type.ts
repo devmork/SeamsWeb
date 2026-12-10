@@ -12,6 +12,8 @@ export interface AttendanceSessionMark {
   recordId: number;
   attendanceId: number;
   session: string;
+  /** Calendar date of the session ("yyyy-MM-dd", Philippine Time). */
+  date: string;
   startTime: string;
   endTime: string;
   status: AttendanceMarkStatus;
