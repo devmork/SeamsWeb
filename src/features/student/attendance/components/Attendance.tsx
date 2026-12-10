@@ -361,10 +361,7 @@ export default function Attendance() {
                                   </div>
 
                                   <div className="flex-1 min-w-0">
-                                    <p className="font-medium text-sm text-foreground truncate">
-                                      {session.session}
-                                    </p>
-                                    <span className="text-xs text-muted-foreground/60 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+                                    <span className="text-xs text-muted-foreground/60 flex flex-wrap items-center gap-x-3 gap-y-0.5">
                                       {sessionDate && (
                                         <span className="inline-flex items-center gap-1">
                                           <CalendarDays size={11} />

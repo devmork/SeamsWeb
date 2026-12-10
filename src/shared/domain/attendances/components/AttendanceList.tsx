@@ -149,9 +149,6 @@ export default function AttendanceList({ eventId }: AttendanceListProps) {
                   >
                     {att.logType}
                   </Badge>
-                  <span className="text-xs text-muted-foreground/60">
-                    🕐 {att.session}
-                  </span>
                   <span className="text-xs text-muted-foreground/60 flex items-center gap-1">
                     <CalendarDays size={11} /> {formatDate(att.date)}
                   </span>

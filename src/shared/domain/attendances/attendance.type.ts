@@ -3,7 +3,6 @@ export interface Attendance {
   eventId: number;
   title: string;
   date: string;
-  session: string;
   logType: string;
   startTime: string;
   endTime: string;
@@ -12,7 +11,6 @@ export interface Attendance {
 export interface AttendanceQrResponse {
   attendanceId: number;
   eventTitle: string | null;
-  session: string | null;
   token: string;
   qrCode: string; // base64-encoded PNG bytes from the API
   expiresAt: string;
@@ -24,7 +22,6 @@ export interface AttendanceQrResponse {
 export interface AttendanceFormData {
   title: string;
   date: string;
-  session: string;
   logType: string;
   startTime: string;
   endTime: string;

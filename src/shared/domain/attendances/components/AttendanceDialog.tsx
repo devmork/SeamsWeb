@@ -26,7 +26,6 @@ interface AttendanceDialogProps {
 const EMPTY_FORM: AttendanceFormData = {
   title: '',
   date: '',
-  session: '',
   logType: '',
   startTime: '',
   endTime: '',
@@ -61,7 +60,6 @@ export default function AttendanceDialog({
       setForm({
         title: attendance.title ?? '',
         date: toInputDate(attendance.date),
-        session: attendance.session ?? '',
         logType: attendance.logType ?? '',
         startTime: toInputTime(attendance.startTime),
         endTime: toInputTime(attendance.endTime),
@@ -83,7 +81,6 @@ export default function AttendanceDialog({
     const e: Partial<AttendanceFormData> = {};
     if (!form.title.trim()) e.title = 'Session title is required.';
     if (!form.date) e.date = 'Date is required.';
-    if (!form.session) e.session = 'Session period is required.';
     if (!form.logType) e.logType = 'Log type is required.';
     if (!form.startTime) e.startTime = 'Start time is required.';
     if (!form.endTime) e.endTime = 'End time is required.';
@@ -107,7 +104,6 @@ export default function AttendanceDialog({
   const isFormFilled =
     form.title.trim() &&
     form.date &&
-    form.session &&
     form.logType &&
     form.startTime &&
     form.endTime;
@@ -147,7 +143,7 @@ export default function AttendanceDialog({
             </Label>
             <Input
               id="att-title"
-              placeholder="e.g., Morning Registration"
+              placeholder="e.g., Day 1 Morning Registration"
               value={form.title}
               onChange={(e) => setField('title', e.target.value)}
               className={errors.title ? 'border-destructive' : ''}
@@ -157,53 +153,28 @@ export default function AttendanceDialog({
             )}
           </div>
 
-          {/* Session + Log Type */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label>
-                Session <span className="text-destructive">*</span>
-              </Label>
-              <Select
-                value={form.session}
-                onValueChange={(v) => setField('session', v ?? '')}
+          {/* Log Type */}
+          <div className="flex flex-col gap-1.5">
+            <Label>
+              Log Type <span className="text-destructive">*</span>
+            </Label>
+            <Select
+              value={form.logType}
+              onValueChange={(v) => setField('logType', v ?? '')}
+            >
+              <SelectTrigger
+                className={errors.logType ? 'border-destructive' : ''}
               >
-                <SelectTrigger
-                  className={errors.session ? 'border-destructive' : ''}
-                >
-                  <SelectValue placeholder="Period" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Morning">Morning</SelectItem>
-                  <SelectItem value="Afternoon">Afternoon</SelectItem>
-                  <SelectItem value="Evening">Evening</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.session && (
-                <p className="text-xs text-destructive">{errors.session}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>
-                Log Type <span className="text-destructive">*</span>
-              </Label>
-              <Select
-                value={form.logType}
-                onValueChange={(v) => setField('logType', v ?? '')}
-              >
-                <SelectTrigger
-                  className={errors.logType ? 'border-destructive' : ''}
-                >
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Sign In">Sign In</SelectItem>
-                  <SelectItem value="Sign Out">Sign Out</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.logType && (
-                <p className="text-xs text-destructive">{errors.logType}</p>
-              )}
-            </div>
+                <SelectValue placeholder="Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Sign In">Sign In</SelectItem>
+                <SelectItem value="Sign Out">Sign Out</SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.logType && (
+              <p className="text-xs text-destructive">{errors.logType}</p>
+            )}
           </div>
 
           {/* Date */}

@@ -11,7 +11,6 @@ function toRequestPayload(data: AttendanceFormData) {
   return {
     title: data.title,
     date: data.date,
-    session: data.session,
     logType: data.logType,
     startTime: data.startTime,
     endTime: data.endTime,

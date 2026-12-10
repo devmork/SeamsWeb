@@ -21,7 +21,6 @@ export interface ScanResult {
  */
 export interface ScanSessionDetails {
   eventTitle: string;
-  session: string;
   startTime: string;
   endTime: string;
 }
