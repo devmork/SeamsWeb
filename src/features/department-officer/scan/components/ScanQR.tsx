@@ -28,7 +28,11 @@ import {
 } from '@/components/ui/select';
 import { getAllEvents } from '@/shared/domain/events/services/EventService';
 import type { Event } from '@/shared/domain/events/event.type';
-import { getEventEndDateStatus } from '@/shared/domain/events/event-date';
+import {
+  formatSessionDate as formatDate,
+  formatTimeOfDay as formatTime,
+  sessionInstantMs,
+} from '@/shared/domain/attendances/session-time';
 import { attendanceService } from '@/shared/domain/attendances';
 import type { Attendance } from '@/shared/domain/attendances';
 import type { AttendanceQrResponse } from '@/shared/domain/attendances';
@@ -38,30 +42,18 @@ import {
   type AttendanceRecordResponse,
 } from '../attendance-record.types';
 
-function formatDate(dateStr: string): string {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
-function formatTime(dateStr: string): string {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
-
 function formatSessionLabel(session: Attendance): string {
   return `${session.title} — ${formatDate(session.date)}, ${formatTime(session.startTime)}`;
 }
 
 function hasSessionEnded(session: Attendance, now: number): boolean {
-  const endTime = new Date(session.endTime).getTime();
+  const endTime = sessionInstantMs(session.date, session.endTime);
   return Number.isFinite(endTime) && now >= endTime;
+}
+
+function hasSessionStarted(session: Attendance, now: number): boolean {
+  const startTime = sessionInstantMs(session.date, session.startTime);
+  return Number.isFinite(startTime) && now >= startTime;
 }
 
 function StatusBadge({ status }: { status: number }) {
@@ -108,21 +100,19 @@ export default function ScanQR() {
     [sessions, selectedAttendanceId],
   );
 
-  const hasActiveEventSelection =
-    selectedEvent !== null &&
-    getEventEndDateStatus(selectedEvent.endDate, now) !== 'ended';
+  // Events carry no dates or status: every active event stays selectable.
+  // An event whose sessions have all ended simply offers no sessions below.
+  const hasActiveEventSelection = selectedEvent !== null;
+  const selectedSessionStarted =
+    selectedAttendance !== null && hasSessionStarted(selectedAttendance, now);
   const hasActiveSessionSelection =
     hasActiveEventSelection &&
     selectedAttendance !== null &&
     !hasSessionEnded(selectedAttendance, now);
+  const hasOngoingSessionSelection =
+    hasActiveSessionSelection && selectedSessionStarted;
 
-  const availableEvents = useMemo(
-    () =>
-      events.filter(
-        (event) => getEventEndDateStatus(event.endDate, now) !== 'ended',
-      ),
-    [events, now],
-  );
+  const availableEvents = events;
 
   const availableSessions = useMemo(
     () => sessions.filter((session) => !hasSessionEnded(session, now)),
@@ -144,27 +134,9 @@ export default function ScanQR() {
     return () => window.clearInterval(interval);
   }, []);
 
-  // Clear a selection as soon as its local display window ends. The clock
-  // interval above is shared by both selector filters and these boundaries.
+  // Clear the session selection as soon as its display window ends. The
+  // clock interval above is shared by the selector filter and this boundary.
   useEffect(() => {
-    if (
-      selectedEvent &&
-      getEventEndDateStatus(selectedEvent.endDate, now) === 'ended'
-    ) {
-      setSelectedEventId('');
-      setSelectedAttendanceId('');
-      setIsPaused(false);
-      setSessions([]);
-      setQr(null);
-      setScanHistory([]);
-      setCountdown(0);
-      setLoadingQr(false);
-      qrRequestRef.current += 1;
-      scanHistoryRequestRef.current += 1;
-      stopQrTimers();
-      return;
-    }
-
     if (selectedAttendance && hasSessionEnded(selectedAttendance, now)) {
       setSelectedAttendanceId('');
       setIsPaused(false);
@@ -260,8 +232,6 @@ export default function ScanQR() {
       if (
         qrRequestRef.current !== requestId ||
         selectedAttendanceId !== String(attendanceId) ||
-        !selectedEvent ||
-        getEventEndDateStatus(selectedEvent.endDate, Date.now()) === 'ended' ||
         !selectedAttendance ||
         hasSessionEnded(selectedAttendance, Date.now())
       ) {
@@ -276,10 +246,12 @@ export default function ScanQR() {
     } finally {
       if (qrRequestRef.current === requestId) setLoadingQr(false);
     }
-  }, [selectedAttendance, selectedAttendanceId, selectedEvent]);
+  }, [selectedAttendance, selectedAttendanceId]);
 
+  // QR codes exist only while the session is ongoing — the same window the
+  // backend enforces on scans. Upcoming sessions show a "starts at" state.
   useEffect(() => {
-    if (!selectedAttendanceId) {
+    if (!selectedAttendanceId || !hasOngoingSessionSelection) {
       setQr(null);
       return;
     }
@@ -289,7 +261,7 @@ export default function ScanQR() {
       qrRequestRef.current += 1;
       stopQrTimers();
     };
-  }, [fetchQr, selectedAttendanceId, stopQrTimers]);
+  }, [fetchQr, hasOngoingSessionSelection, selectedAttendanceId, stopQrTimers]);
 
   // Schedule refresh + countdown whenever a new QR is loaded
   useEffect(() => {
@@ -338,13 +310,13 @@ export default function ScanQR() {
   }, [selectedAttendanceId]);
 
   const handleManualRefresh = () => {
-    if (selectedAttendanceId && hasActiveSessionSelection && !isPaused) {
+    if (selectedAttendanceId && hasOngoingSessionSelection && !isPaused) {
       void fetchQr(Number(selectedAttendanceId));
     }
   };
 
   const handlePauseToggle = () => {
-    if (!hasActiveSessionSelection) return;
+    if (!hasOngoingSessionSelection) return;
     if (isPaused) {
       setIsPaused(false);
       if (selectedAttendanceId) {
@@ -358,6 +330,11 @@ export default function ScanQR() {
   const qrSrc = qr?.qrCode
     ? `data:image/png;base64,${qr.qrCode}`
     : null;
+
+  const upcomingSelectedSession =
+    hasActiveSessionSelection && !selectedSessionStarted
+      ? selectedAttendance
+      : null;
 
   const rotationRatio =
     qr && qr.refreshInSeconds > 0
@@ -486,7 +463,7 @@ export default function ScanQR() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {hasActiveSessionSelection && (
+            {hasOngoingSessionSelection && (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-muted-foreground">
                   {isPaused
@@ -514,6 +491,18 @@ export default function ScanQR() {
                   <QrCode className="h-8 w-8 text-muted-foreground/60" />
                   <p className="text-sm text-muted-foreground">
                     Select an event and session to display the QR code.
+                  </p>
+                </div>
+              ) : upcomingSelectedSession ? (
+                <div className="flex flex-col items-center gap-2 px-8 py-10 text-center">
+                  <Clock className="h-8 w-8 text-muted-foreground/60" />
+                  <p className="text-sm font-medium text-foreground">
+                    Starts at {formatTime(upcomingSelectedSession.startTime)} on{' '}
+                    {formatDate(upcomingSelectedSession.date)}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    The QR code appears here once the session starts. Students
+                    cannot scan before then.
                   </p>
                 </div>
               ) : isPaused ? (

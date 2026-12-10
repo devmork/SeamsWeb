@@ -12,6 +12,8 @@ export interface AttendanceSessionMark {
   recordId: number;
   attendanceId: number;
   session: string;
+  /** Calendar date of the session ("yyyy-MM-dd", Philippine Time). */
+  date: string;
   startTime: string;
   endTime: string;
   status: AttendanceMarkStatus;
@@ -22,7 +24,8 @@ export interface EventAttendanceGroup {
   eventTitle: string;
   /** The department that staged the event; history is grouped by it. */
   departmentName: string | null;
-  date: string;
+  /** Earliest session date ("yyyy-MM-dd"); null when the event has no sessions yet. */
+  date: string | null;
   sessions: AttendanceSessionMark[];
 }
 

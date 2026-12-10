@@ -17,6 +17,10 @@ import type {
   AttendanceFormData,
 } from '@/shared/domain/attendances';
 import { attendanceService } from '@/shared/domain/attendances';
+import {
+  formatSessionDate,
+  formatTimeOfDay,
+} from '@/shared/domain/attendances/session-time';
 import AttendanceDialog from './AttendanceDialog';
 
 interface AttendanceListProps {
@@ -24,21 +28,11 @@ interface AttendanceListProps {
 }
 
 function formatDate(iso: string) {
-  if (!iso) return '';
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return formatSessionDate(iso);
 }
 
 function formatTime(iso: string) {
-  if (!iso) return '';
-  return new Date(iso).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
+  return formatTimeOfDay(iso);
 }
 
 export default function AttendanceList({ eventId }: AttendanceListProps) {

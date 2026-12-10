@@ -34,6 +34,8 @@ const EMPTY_FORM: AttendanceFormData = {
 
 function toInputTime(iso: string): string {
   if (!iso) return '';
+  // Times-of-day arrive as "HH:mm:ss"; slice for the <input type=time> value.
+  if (!iso.includes('T')) return iso.slice(0, 5);
   const t = new Date(iso);
   return t.toTimeString().slice(0, 5);
 }

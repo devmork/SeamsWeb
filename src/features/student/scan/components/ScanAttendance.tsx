@@ -5,6 +5,7 @@ import {
   Check,
   CircleAlert,
   CircleCheck,
+  ClipboardCheck,
   Clock,
   Hand,
   LoaderCircle,
@@ -36,6 +37,7 @@ import {
 import { attendanceService } from '@/features/student/attendance';
 import type { CameraPhase, ScanPhase, ScanSessionDetails } from '../scan.type';
 import scanService, { getScanRefusalMessage } from '../services/ScanService';
+import { formatTimeOfDay } from '@/shared/domain/attendances/session-time';
 
 type CameraErrorPhase = Exclude<CameraPhase, 'starting' | 'running'>;
 
@@ -142,6 +144,11 @@ const SCAN_STEPS = [
     title: 'Wait for confirmation',
     body: 'The camera pauses automatically as soon as a code is read.',
   },
+  {
+    icon: ClipboardCheck,
+    title: 'Verify your record',
+    body: 'Your mark appears in Attendance history. If it is missing, scan again while the session is ongoing.',
+  },
 ];
 
 function parseDate(value: string): Date | null {
@@ -151,6 +158,8 @@ function parseDate(value: string): Date | null {
 }
 
 function formatClockTime(value: string): string {
+  // Session start/end arrive as Philippine Time times-of-day ("HH:mm:ss").
+  if (!value.includes('T')) return formatTimeOfDay(value);
   const date = parseDate(value);
   if (!date) return value;
   return date.toLocaleTimeString('en-US', {
@@ -711,7 +720,7 @@ export default function ScanAttendance() {
           <Card>
             <CardHeader>
               <CardTitle className="text-foreground">How to scan</CardTitle>
-              <CardDescription>Three quick steps.</CardDescription>
+              <CardDescription>Four quick steps.</CardDescription>
             </CardHeader>
             <CardContent>
               <ol className="flex flex-col gap-4">
@@ -737,10 +746,6 @@ export default function ScanAttendance() {
                   );
                 })}
               </ol>
-              <p className="rounded-lg bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-                The session code changes every 15 seconds. Camera access needs
-                HTTPS or localhost.
-              </p>
             </CardContent>
           </Card>
         </aside>

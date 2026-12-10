@@ -1,18 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  BadgeCheck,
-  BookOpen,
-  Calendar,
+  CalendarDays,
   Copy,
   GraduationCap,
-  KeyRound,
   Loader2,
-  Mail,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import type { StudentProfile } from '../profile.type';
 import profileService from '../services/ProfileService';
 
@@ -34,19 +28,133 @@ function getInitials(profile: StudentProfile) {
     .toUpperCase();
 }
 
-function InfoField({
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
+      <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
+      {children}
+    </h4>
+  );
+}
+
+function TextField({
   label,
-  value,
+  children,
 }: {
   label: string;
-  value: React.ReactNode;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg bg-muted border border-border px-4 py-3">
+    <div className="min-w-0">
       <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
         {label}
       </p>
-      <p className="text-sm font-medium text-foreground">{value ?? 'N/A'}</p>
+      <p className="text-sm font-semibold text-foreground break-words">
+        {children}
+      </p>
+    </div>
+  );
+}
+
+function CopyIdButton({ onCopy }: { onCopy: () => void }) {
+  return (
+    <button
+      onClick={onCopy}
+      className="-mr-1 rounded-lg p-2 text-muted-foreground/60 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label="Copy student ID"
+    >
+      <Copy size={14} />
+    </button>
+  );
+}
+
+function StudentProfileContent({
+  profile,
+  onCopy,
+}: {
+  profile: StudentProfile;
+  onCopy: () => void;
+}) {
+  const chipClass =
+    'inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground';
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-extrabold text-foreground">
+          Hi,{' '}
+          <span className="text-primary uppercase">{profile.firstName}</span>!
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Here&apos;s your student profile in Seams.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-5 rounded-xl border border-border bg-popover p-6 sm:flex-row">
+        <div className="size-24 shrink-0 rounded-2xl border-2 border-border bg-muted flex items-center justify-center text-3xl font-bold text-muted-foreground/70">
+          {getInitials(profile)}
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            ID {profile.schoolStudentId}
+          </p>
+          <h2 className="mt-1 text-2xl font-extrabold uppercase text-foreground">
+            {getFullName(profile)}
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className={chipClass}>
+              <GraduationCap
+                size={13}
+                className="text-muted-foreground shrink-0"
+              />
+              {profile.course}
+            </span>
+            <span className={chipClass}>
+              <CalendarDays
+                size={13}
+                className="text-muted-foreground shrink-0"
+              />
+              {profile.yearLevel}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              Verified student
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="rounded-xl border border-border bg-popover p-6">
+          <SectionTitle>Personal Information</SectionTitle>
+          <div className="space-y-4">
+            <TextField label="Full Name">
+              {[profile.firstName, profile.middleName]
+                .filter(Boolean)
+                .join(' ')}
+            </TextField>
+            <div className="grid grid-cols-2 gap-4">
+              <TextField label="Last Name">{profile.lastName}</TextField>
+              <TextField label="Suffix">
+                {profile.suffix || 'N/A'}
+              </TextField>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-border bg-popover p-6">
+          <SectionTitle>Contact &amp; Identification</SectionTitle>
+          <div className="space-y-4">
+            <TextField label="Email Address">{profile.email}</TextField>
+            <TextField label="Student ID">
+              <span className="inline-flex items-center gap-1">
+                {profile.schoolStudentId}
+                <CopyIdButton onCopy={onCopy} />
+              </span>
+            </TextField>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
@@ -60,12 +168,16 @@ export default function MyProfile() {
     loadProfile();
   }, []);
 
+  const fetchProfile = async () => {
+    const data = await profileService.getMyProfile();
+    setProfile(data);
+  };
+
   const loadProfile = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await profileService.getMyProfile();
-      setProfile(data);
+      await fetchProfile();
     } catch {
       setError('Failed to load your profile. Please try again.');
       toast.error('Failed to load your profile.');
@@ -103,174 +215,8 @@ export default function MyProfile() {
   }
 
   return (
-    <div className="flex-1 min-w-0 max-w-4xl">
-      <div className="rounded-xl border border-border bg-popover overflow-hidden">
-        {/* Cover band */}
-        <div className="h-24 bg-linear-to-r from-muted to-sky-100" />
-
-        {/* Identity row */}
-        <div className="px-6">
-          <div className="flex items-start justify-between -mt-10">
-            <div className="flex items-end gap-4">
-              <div className="size-20 rounded-2xl bg-primary border-4 border-background shadow-md flex items-center justify-center text-primary-foreground text-2xl font-bold">
-                {getInitials(profile)}
-              </div>
-              <div className="pb-1">
-                <h1 className="text-xl font-bold text-foreground">
-                  {getFullName(profile)}
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  ID: {profile.schoolStudentId}
-                </p>
-              </div>
-            </div>
-            <Badge variant="success" className="mt-12 flex items-center gap-1">
-              <BadgeCheck size={12} />
-              Verified student
-            </Badge>
-          </div>
-
-          <p className="text-sm text-muted-foreground mt-4">
-            Account information is read-only. Contact your administrator if any
-            detail needs correction.
-          </p>
-        </div>
-
-        <div className="px-6 pb-6 pt-5 space-y-6">
-          {/* Personal Information */}
-          <section>
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
-              Personal Information
-            </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <InfoField label="First Name" value={profile.firstName} />
-              <InfoField
-                label="Middle Name"
-                value={profile.middleName || 'N/A'}
-              />
-              <InfoField label="Last Name" value={profile.lastName} />
-              <InfoField label="Suffix" value={profile.suffix || 'N/A'} />
-            </div>
-          </section>
-
-          <Separator />
-
-          {/* Contact & Identification */}
-          <section>
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
-              Contact &amp; Identification
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-lg bg-muted border border-border px-4 py-3">
-                <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
-                  Email Address
-                </p>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-foreground flex items-center gap-1.5 truncate">
-                    <Mail size={14} className="text-muted-foreground/60 shrink-0" />
-                    {profile.email}
-                  </span>
-                  {profile.emailVerified !== false && (
-                    <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30 shrink-0">
-                      Verified
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <div className="rounded-lg bg-muted border border-border px-4 py-3">
-                <p className="text-[11px] font-medium tracking-wide text-muted-foreground/60 uppercase mb-1">
-                  Student ID
-                </p>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-foreground">
-                    {profile.schoolStudentId}
-                  </span>
-                  <button
-                    onClick={copyStudentId}
-                    className="text-muted-foreground/60 hover:text-foreground/70 transition-colors"
-                    aria-label="Copy student ID"
-                  >
-                    <Copy size={14} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <Separator />
-
-          {/* Academic Information */}
-          <section>
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
-              Academic Information
-            </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <InfoField
-                label="Program"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <GraduationCap size={14} className="text-muted-foreground/60" />
-                    {profile.course}
-                  </span>
-                }
-              />
-              <InfoField
-                label="Year Level"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <BookOpen size={14} className="text-muted-foreground/60" />
-                    {profile.yearLevel}
-                  </span>
-                }
-              />
-              <InfoField
-                label="Semester"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-muted-foreground/60" />
-                    {profile.semester || 'N/A'}
-                  </span>
-                }
-              />
-              <InfoField
-                label="School Year"
-                value={
-                  <span className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-muted-foreground/60" />
-                    {profile.schoolYear || 'N/A'}
-                  </span>
-                }
-              />
-            </div>
-          </section>
-
-          <Separator />
-
-          {/* Account Security */}
-          <section>
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-muted-foreground/50 rounded-full" />
-              Account Security
-            </h4>
-            <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3">
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-muted flex items-center justify-center">
-                  <KeyRound size={16} className="text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">Password</p>
-                  <p className="text-xs text-muted-foreground">
-                    Keep your account secure with a strong password.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
+    <div className="flex-1 min-w-0">
+      <StudentProfileContent profile={profile} onCopy={copyStudentId} />
     </div>
   );
 }

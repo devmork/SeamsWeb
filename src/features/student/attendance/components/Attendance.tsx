@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2,
-  CalendarCheck,
   CalendarDays,
   CheckCircle2,
   ChevronDown,
@@ -19,13 +18,25 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from '@/components/ui/select';
+import {
   AttendanceMarkStatus,
+  type AttendanceSessionMark,
   type EventAttendanceGroup,
 } from '../attendance.type';
 import { attendanceService } from '..';
+import {
+  formatSessionDate,
+  formatTimeOfDay,
+  sessionInstantMs,
+} from '@/shared/domain/attendances/session-time';
 
 function formatDate(date: string) {
-  return new Date(date).toLocaleDateString('en-US', {
+  return formatSessionDate(date, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -34,10 +45,7 @@ function formatDate(date: string) {
 }
 
 function formatTime(time: string) {
-  return new Date(time).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return formatTimeOfDay(time);
 }
 
 function countByStatus(
@@ -47,43 +55,53 @@ function countByStatus(
   return sessions.filter((s) => s.status === status).length;
 }
 
-function sessionVisual(status: AttendanceMarkStatus) {
-  switch (status) {
-    case AttendanceMarkStatus.Present:
-      return {
-        icon: CheckCircle2,
-        iconWrap: 'bg-emerald-50',
-        iconColor: 'text-emerald-700',
-        badge:
-          'bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30',
-        label: 'Present',
-      };
+type TemporalStatus = 'upcoming' | 'ongoing' | 'ended';
+
+const TEMPORAL_BADGE: Record<
+  TemporalStatus,
+  { label: string; className: string }
+> = {
+  upcoming: {
+    label: 'Upcoming',
+    className:
+      'bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30',
+  },
+  ongoing: {
+    label: 'Ongoing',
+    className:
+      'bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30',
+  },
+  ended: {
+    label: 'Ended',
+    className: 'bg-muted text-muted-foreground hover:bg-muted border-border',
+  },
+};
+
+/**
+ * Where the session sits in time, independent of the student's mark.
+ * Falls back to the group's earliest date, then to the API mark, when the
+ * per-session date is unavailable (older backend builds).
+ */
+function getTemporalStatus(
+  session: AttendanceSessionMark,
+  groupDate: string | null,
+  now: number,
+): TemporalStatus {
+  const date = session.date ?? groupDate;
+  const start = date ? sessionInstantMs(date, session.startTime) : Number.NaN;
+  const end = date ? sessionInstantMs(date, session.endTime) : Number.NaN;
+  if (Number.isFinite(start) && Number.isFinite(end)) {
+    if (now < start) return 'upcoming';
+    if (now < end) return 'ongoing';
+    return 'ended';
+  }
+  switch (session.status) {
     case AttendanceMarkStatus.Upcoming:
-      return {
-        icon: Clock,
-        iconWrap: 'bg-orange-50',
-        iconColor: 'text-orange-700',
-        badge:
-          'bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30',
-        label: 'Upcoming',
-      };
+      return 'upcoming';
     case AttendanceMarkStatus.Ongoing:
-      return {
-        icon: Timer,
-        iconWrap: 'bg-sky-50',
-        iconColor: 'text-sky-700',
-        badge:
-          'bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30',
-        label: 'Ongoing',
-      };
+      return 'ongoing';
     default:
-      return {
-        icon: XCircle,
-        iconWrap: 'bg-destructive/10',
-        iconColor: 'text-destructive',
-        badge: 'bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30',
-        label: 'Absent',
-      };
+      return 'ended';
   }
 }
 
@@ -92,6 +110,7 @@ export default function Attendance() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
 
   useEffect(() => {
     loadHistory();
@@ -120,18 +139,26 @@ export default function Attendance() {
     });
   };
 
-  const totals = useMemo(() => {
-    const allSessions = groups.flatMap((g) => g.sessions);
-    return {
-      present: countByStatus(allSessions, AttendanceMarkStatus.Present),
-      absent: countByStatus(allSessions, AttendanceMarkStatus.Absent),
-    };
-  }, [groups]);
+  // Departments present in the loaded events, for the header filter.
+  const departments = [
+    ...new Set(
+      groups
+        .map((g) => g.departmentName)
+        .filter((name): name is string => !!name),
+    ),
+  ].sort();
+  const activeDepartment = departments.includes(selectedDepartment)
+    ? selectedDepartment
+    : 'all';
+  const filteredGroups =
+    activeDepartment === 'all'
+      ? groups
+      : groups.filter((g) => g.departmentName === activeDepartment);
 
   return (
     <div className="flex-1 min-w-0">
       {/* Page header */}
-      <div className="mb-6 flex items-center justify-between rounded-xl bg-popover px-5 py-4 shadow-md ring-1 ring-border">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-popover px-5 py-4 shadow-md ring-1 ring-border">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
             <CalendarDays size={20} className="text-primary" />
@@ -141,10 +168,36 @@ export default function Attendance() {
             <p className="text-sm text-muted-foreground">Events &amp; session marks</p>
           </div>
         </div>
-        <Button variant="outline" onClick={loadHistory} disabled={isLoading}>
-          <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
-          Refresh
-        </Button>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+          <Select
+            value={activeDepartment}
+            onValueChange={(v) => setSelectedDepartment(v ?? 'all')}
+            disabled={isLoading || departments.length === 0}
+          >
+            <SelectTrigger
+              className="w-full min-w-0 max-w-[420px]"
+              aria-label="Filter by department"
+            >
+              <span className="min-w-0 flex-1 truncate text-left">
+                {activeDepartment === 'all'
+                  ? 'All departments'
+                  : activeDepartment}
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All departments</SelectItem>
+              {departments.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button variant="outline" onClick={loadHistory} disabled={isLoading}>
+            <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -163,42 +216,25 @@ export default function Attendance() {
         </div>
       ) : (
         <>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-                <CalendarCheck size={14} className="text-primary" />
-                My Events &amp; Attendance
-              </h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Expand an event to view every session and your mark.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30">
-                {totals.present} present
-              </Badge>
-              <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30">
-                {totals.absent} absent
-              </Badge>
-            </div>
-          </div>
-
-          {groups.length === 0 ? (
+          {filteredGroups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <FolderOpen size={28} className="text-primary" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-1">
-                No events yet
+                {groups.length === 0
+                  ? 'No events yet'
+                  : 'No events from this department'}
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm">
-                Once an event with an attendance session is created, it will
-                show up here.
+                {groups.length === 0
+                  ? 'Once an event is created, it will show up here.'
+                  : 'Events from other departments are hidden by your filter.'}
               </p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {groups.map((group) => {
+              {filteredGroups.map((group) => {
                 const isExpanded = expandedIds.has(group.eventId);
                 const present = countByStatus(
                   group.sessions,
@@ -207,14 +243,6 @@ export default function Attendance() {
                 const absent = countByStatus(
                   group.sessions,
                   AttendanceMarkStatus.Absent,
-                );
-                const upcoming = countByStatus(
-                  group.sessions,
-                  AttendanceMarkStatus.Upcoming,
-                );
-                const ongoing = countByStatus(
-                  group.sessions,
-                  AttendanceMarkStatus.Ongoing,
                 );
 
                 return (
@@ -236,10 +264,6 @@ export default function Attendance() {
                             {group.eventTitle}
                           </p>
                           <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <CalendarDays size={11} />
-                              {formatDate(group.date)}
-                            </span>
                             {group.departmentName && (
                               <span className="flex items-center gap-1">
                                 <Building2 size={11} />
@@ -255,26 +279,6 @@ export default function Attendance() {
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          {present > 0 && (
-                            <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30">
-                              {present} present
-                            </Badge>
-                          )}
-                          {absent > 0 && (
-                            <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30">
-                              {absent} absent
-                            </Badge>
-                          )}
-                          {upcoming > 0 && (
-                            <Badge className="bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30">
-                              {upcoming} upcoming
-                            </Badge>
-                          )}
-                          {ongoing > 0 && (
-                            <Badge className="bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30">
-                              {ongoing} ongoing
-                            </Badge>
-                          )}
                           {isExpanded ? (
                             <ChevronUp size={16} className="text-muted-foreground/60" />
                           ) : (
@@ -285,25 +289,74 @@ export default function Attendance() {
 
                       {isExpanded && (
                         <div className="border-t border-border bg-muted/50 px-4 py-3 flex flex-col gap-2">
+                          {/* This event's own present/absent counters */}
+                          <div className="flex gap-2">
+                            <div className="flex-1 rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-2 text-center">
+                              <p className="text-base font-semibold leading-tight text-emerald-700">
+                                {present}
+                              </p>
+                              <p className="text-xs text-emerald-700">present</p>
+                            </div>
+                            <div className="flex-1 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center">
+                              <p className="text-base font-semibold leading-tight text-destructive">
+                                {absent}
+                              </p>
+                              <p className="text-xs text-destructive">absent</p>
+                            </div>
+                          </div>
                           {group.sessions.length === 0 ? (
                             <div className="text-center py-4 text-sm text-muted-foreground/60">
                               No attendance sessions scheduled yet.
                             </div>
                           ) : (
                             group.sessions.map((session) => {
-                              const visual = sessionVisual(session.status);
-                              const Icon = visual.icon;
+                              const isPresent =
+                                session.status ===
+                                AttendanceMarkStatus.Present;
+                              const isAbsent =
+                                session.status ===
+                                AttendanceMarkStatus.Absent;
+                              const temporal = getTemporalStatus(
+                                session,
+                                group.date,
+                                Date.now(),
+                              );
+                              const sessionDate =
+                                session.date ?? group.date;
+                              const Icon = isPresent
+                                ? CheckCircle2
+                                : isAbsent
+                                  ? XCircle
+                                  : temporal === 'ongoing'
+                                    ? Timer
+                                    : Clock;
+                              const iconWrap = isPresent
+                                ? 'bg-emerald-50'
+                                : isAbsent
+                                  ? 'bg-destructive/10'
+                                  : temporal === 'ongoing'
+                                    ? 'bg-sky-50'
+                                    : 'bg-orange-50';
+                              const iconColor = isPresent
+                                ? 'text-emerald-700'
+                                : isAbsent
+                                  ? 'text-destructive'
+                                  : temporal === 'ongoing'
+                                    ? 'text-sky-700'
+                                    : 'text-orange-700';
+                              const temporalBadge = TEMPORAL_BADGE[temporal];
+
                               return (
                                 <div
                                   key={session.recordId}
                                   className="bg-popover border border-border rounded-lg px-4 py-3 flex items-center gap-3"
                                 >
                                   <div
-                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${visual.iconWrap}`}
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconWrap}`}
                                   >
                                     <Icon
                                       size={15}
-                                      className={visual.iconColor}
+                                      className={iconColor}
                                     />
                                   </div>
 
@@ -311,16 +364,41 @@ export default function Attendance() {
                                     <p className="font-medium text-sm text-foreground truncate">
                                       {session.session}
                                     </p>
-                                    <span className="text-xs text-muted-foreground/60 flex items-center gap-1 mt-0.5">
-                                      <Clock size={11} />
-                                      {formatTime(session.startTime)} –{' '}
-                                      {formatTime(session.endTime)}
+                                    <span className="text-xs text-muted-foreground/60 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+                                      {sessionDate && (
+                                        <span className="inline-flex items-center gap-1">
+                                          <CalendarDays size={11} />
+                                          {formatDate(sessionDate)}
+                                        </span>
+                                      )}
+                                      <span className="inline-flex items-center gap-1">
+                                        <Clock size={11} />
+                                        {formatTime(session.startTime)} –{' '}
+                                        {formatTime(session.endTime)}
+                                      </span>
                                     </span>
                                   </div>
 
-                                  <Badge className={`${visual.badge} shrink-0`}>
-                                    {visual.label}
-                                  </Badge>
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    {isPresent ? (
+                                      <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30 shrink-0">
+                                        Present
+                                      </Badge>
+                                    ) : isAbsent ? (
+                                      <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0">
+                                        Absent
+                                      </Badge>
+                                    ) : (
+                                      <Badge className="bg-muted text-muted-foreground hover:bg-muted border-border shrink-0">
+                                        Not marked
+                                      </Badge>
+                                    )}
+                                    <Badge
+                                      className={`${temporalBadge.className} shrink-0`}
+                                    >
+                                      {temporalBadge.label}
+                                    </Badge>
+                                  </div>
                                 </div>
                               );
                             })
