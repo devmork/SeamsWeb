@@ -19,12 +19,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   AttendanceMarkStatus,
+  type AttendanceSessionMark,
   type EventAttendanceGroup,
 } from '../attendance.type';
 import { attendanceService } from '..';
 import {
   formatSessionDate,
   formatTimeOfDay,
+  sessionInstantMs,
 } from '@/shared/domain/attendances/session-time';
 
 function formatDate(date: string) {
@@ -47,43 +49,53 @@ function countByStatus(
   return sessions.filter((s) => s.status === status).length;
 }
 
-function sessionVisual(status: AttendanceMarkStatus) {
-  switch (status) {
-    case AttendanceMarkStatus.Present:
-      return {
-        icon: CheckCircle2,
-        iconWrap: 'bg-emerald-50',
-        iconColor: 'text-emerald-700',
-        badge:
-          'bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30',
-        label: 'Present',
-      };
+type TemporalStatus = 'upcoming' | 'ongoing' | 'ended';
+
+const TEMPORAL_BADGE: Record<
+  TemporalStatus,
+  { label: string; className: string }
+> = {
+  upcoming: {
+    label: 'Upcoming',
+    className:
+      'bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30',
+  },
+  ongoing: {
+    label: 'Ongoing',
+    className:
+      'bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30',
+  },
+  ended: {
+    label: 'Ended',
+    className: 'bg-muted text-muted-foreground hover:bg-muted border-border',
+  },
+};
+
+/**
+ * Where the session sits in time, independent of the student's mark.
+ * Falls back to the group's earliest date, then to the API mark, when the
+ * per-session date is unavailable (older backend builds).
+ */
+function getTemporalStatus(
+  session: AttendanceSessionMark,
+  groupDate: string | null,
+  now: number,
+): TemporalStatus {
+  const date = session.date ?? groupDate;
+  const start = date ? sessionInstantMs(date, session.startTime) : Number.NaN;
+  const end = date ? sessionInstantMs(date, session.endTime) : Number.NaN;
+  if (Number.isFinite(start) && Number.isFinite(end)) {
+    if (now < start) return 'upcoming';
+    if (now < end) return 'ongoing';
+    return 'ended';
+  }
+  switch (session.status) {
     case AttendanceMarkStatus.Upcoming:
-      return {
-        icon: Clock,
-        iconWrap: 'bg-orange-50',
-        iconColor: 'text-orange-700',
-        badge:
-          'bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-500/30',
-        label: 'Upcoming',
-      };
+      return 'upcoming';
     case AttendanceMarkStatus.Ongoing:
-      return {
-        icon: Timer,
-        iconWrap: 'bg-sky-50',
-        iconColor: 'text-sky-700',
-        badge:
-          'bg-sky-50 text-sky-700 hover:bg-sky-50 border-sky-500/30',
-        label: 'Ongoing',
-      };
+      return 'ongoing';
     default:
-      return {
-        icon: XCircle,
-        iconWrap: 'bg-destructive/10',
-        iconColor: 'text-destructive',
-        badge: 'bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30',
-        label: 'Absent',
-      };
+      return 'ended';
   }
 }
 
@@ -245,19 +257,53 @@ export default function Attendance() {
                             </div>
                           ) : (
                             group.sessions.map((session) => {
-                              const visual = sessionVisual(session.status);
-                              const Icon = visual.icon;
+                              const isPresent =
+                                session.status ===
+                                AttendanceMarkStatus.Present;
+                              const isAbsent =
+                                session.status ===
+                                AttendanceMarkStatus.Absent;
+                              const temporal = getTemporalStatus(
+                                session,
+                                group.date,
+                                Date.now(),
+                              );
+                              const sessionDate =
+                                session.date ?? group.date;
+                              const Icon = isPresent
+                                ? CheckCircle2
+                                : isAbsent
+                                  ? XCircle
+                                  : temporal === 'ongoing'
+                                    ? Timer
+                                    : Clock;
+                              const iconWrap = isPresent
+                                ? 'bg-emerald-50'
+                                : isAbsent
+                                  ? 'bg-destructive/10'
+                                  : temporal === 'ongoing'
+                                    ? 'bg-sky-50'
+                                    : 'bg-orange-50';
+                              const iconColor = isPresent
+                                ? 'text-emerald-700'
+                                : isAbsent
+                                  ? 'text-destructive'
+                                  : temporal === 'ongoing'
+                                    ? 'text-sky-700'
+                                    : 'text-orange-700';
+                              const temporalBadge = TEMPORAL_BADGE[temporal];
+
                               return (
                                 <div
                                   key={session.recordId}
                                   className="bg-popover border border-border rounded-lg px-4 py-3 flex items-center gap-3"
                                 >
                                   <div
-                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${visual.iconWrap}`}
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconWrap}`}
                                   >
                                     <Icon
                                       size={15}
-                                      className={visual.iconColor}
+                                      className={iconColor}
                                     />
                                   </div>
 
@@ -266,10 +312,12 @@ export default function Attendance() {
                                       {session.session}
                                     </p>
                                     <span className="text-xs text-muted-foreground/60 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
-                                      <span className="inline-flex items-center gap-1">
-                                        <CalendarDays size={11} />
-                                        {formatDate(session.date)}
-                                      </span>
+                                      {sessionDate && (
+                                        <span className="inline-flex items-center gap-1">
+                                          <CalendarDays size={11} />
+                                          {formatDate(sessionDate)}
+                                        </span>
+                                      )}
                                       <span className="inline-flex items-center gap-1">
                                         <Clock size={11} />
                                         {formatTime(session.startTime)} –{' '}
@@ -278,9 +326,26 @@ export default function Attendance() {
                                     </span>
                                   </div>
 
-                                  <Badge className={`${visual.badge} shrink-0`}>
-                                    {visual.label}
-                                  </Badge>
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    {isPresent ? (
+                                      <span className="text-xs font-semibold text-emerald-700">
+                                        Present
+                                      </span>
+                                    ) : isAbsent ? (
+                                      <span className="text-xs font-semibold text-destructive">
+                                        Absent
+                                      </span>
+                                    ) : (
+                                      <span className="text-xs text-muted-foreground/60">
+                                        Not marked
+                                      </span>
+                                    )}
+                                    <Badge
+                                      className={`${temporalBadge.className} shrink-0`}
+                                    >
+                                      {temporalBadge.label}
+                                    </Badge>
+                                  </div>
                                 </div>
                               );
                             })
