@@ -328,17 +328,17 @@ export default function Attendance() {
 
                                   <div className="flex shrink-0 items-center gap-2">
                                     {isPresent ? (
-                                      <span className="text-xs font-semibold text-emerald-700">
+                                      <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border-emerald-500/30 shrink-0">
                                         Present
-                                      </span>
+                                      </Badge>
                                     ) : isAbsent ? (
-                                      <span className="text-xs font-semibold text-destructive">
+                                      <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0">
                                         Absent
-                                      </span>
+                                      </Badge>
                                     ) : (
-                                      <span className="text-xs text-muted-foreground/60">
+                                      <Badge className="bg-muted text-muted-foreground hover:bg-muted border-border shrink-0">
                                         Not marked
-                                      </span>
+                                      </Badge>
                                     )}
                                     <Badge
                                       className={`${temporalBadge.className} shrink-0`}
