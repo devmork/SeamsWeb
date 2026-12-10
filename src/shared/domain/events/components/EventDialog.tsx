@@ -4,13 +4,26 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from '@/components/ui/combobox';
 import type { Event, EventFormData } from '@/shared/domain/events/event.type';
 import {
+  activeProgramsQuery,
   activeYearLevelsQuery,
+  toProgramOption,
   toYearLevelOption,
   withSavedOptions,
 } from '@/features/super-admin/programs-year-levels';
-import { Checkbox } from '@/components/ui/checkbox';
 
 interface EventDialogProps {
   open: boolean;
@@ -22,8 +35,129 @@ interface EventDialogProps {
 
 const EMPTY_FORM: EventFormData = {
   title: '',
+  targetPrograms: [],
   targetYearLevels: [],
 };
+
+interface TargetOption {
+  id: number;
+  label: string;
+}
+
+const toTargetOption = (option: {
+  id: number;
+  name: string;
+}): TargetOption => ({ id: option.id, label: option.name });
+
+interface TargetMultiSelectProps {
+  id: string;
+  label: string;
+  placeholder: string;
+  /** All options listed in the popup, including saved deactivated ones. */
+  options: TargetOption[];
+  /** Active options that select-all snapshots. */
+  activeOptions: TargetOption[];
+  selected: number[];
+  onChange: (ids: number[]) => void;
+}
+
+function TargetMultiSelect({
+  id,
+  label,
+  placeholder,
+  options,
+  activeOptions,
+  selected,
+  onChange,
+}: TargetMultiSelectProps) {
+  const anchorRef = useComboboxAnchor();
+
+  // Keep saved selections (and their order) even if an id has no listed option.
+  const selectedOptions: TargetOption[] = selected.map(
+    (selectedId) =>
+      options.find((option) => option.id === selectedId) ?? {
+        id: selectedId,
+        label: `#${selectedId}`,
+      },
+  );
+
+  const handleValueChange = (value: TargetOption[] | null) => {
+    onChange((value ?? []).map((option) => option.id));
+  };
+
+  const handleSelectAll = () => {
+    const activeIds = activeOptions.map((option) => option.id);
+    // Union semantics: keep any already-selected deactivated saved targets.
+    onChange([
+      ...selected,
+      ...activeIds.filter((activeId) => !selected.includes(activeId)),
+    ]);
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between">
+        <Label htmlFor={id}>{label}</Label>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="link"
+            size="xs"
+            className="h-auto px-1 text-xs"
+            onClick={handleSelectAll}
+            disabled={activeOptions.length === 0}
+          >
+            Select all
+          </Button>
+          <Button
+            type="button"
+            variant="link"
+            size="xs"
+            className="h-auto px-1 text-xs"
+            onClick={() => onChange([])}
+            disabled={selected.length === 0}
+          >
+            Clear all
+          </Button>
+        </div>
+      </div>
+      <Combobox
+        multiple
+        items={options}
+        value={selectedOptions}
+        onValueChange={handleValueChange}
+        itemToStringLabel={(option: TargetOption) => option.label}
+        isItemEqualToValue={(item: TargetOption, value: TargetOption) =>
+          item.id === value.id
+        }
+      >
+        <ComboboxChips ref={anchorRef}>
+          <ComboboxValue>
+            {(value: TargetOption[]) =>
+              (value ?? []).map((option) => (
+                <ComboboxChip key={option.id}>{option.label}</ComboboxChip>
+              ))
+            }
+          </ComboboxValue>
+          <ComboboxChipsInput
+            id={id}
+            placeholder={selected.length === 0 ? placeholder : undefined}
+          />
+        </ComboboxChips>
+        <ComboboxContent anchor={anchorRef.current}>
+          <ComboboxEmpty>No matches found.</ComboboxEmpty>
+          <ComboboxList>
+            {(option: TargetOption) => (
+              <ComboboxItem key={option.id} value={option}>
+                {option.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
 
 export default function EventDialog({
   open,
@@ -35,6 +169,7 @@ export default function EventDialog({
   const [form, setForm] = useState<EventFormData>(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<EventFormData>>({});
+  const { data: programs = [] } = useQuery(activeProgramsQuery);
   const { data: yearLevels = [] } = useQuery(activeYearLevelsQuery);
 
   // Populate form when editing
@@ -42,6 +177,7 @@ export default function EventDialog({
     if (mode === 'edit' && event) {
       setForm({
         title: event.title ?? '',
+        targetPrograms: event.targetPrograms ?? [],
         targetYearLevels: event.targetYearLevels ?? [],
       });
     } else {
@@ -52,18 +188,31 @@ export default function EventDialog({
 
   if (!open) return null;
 
-  // Saved targets that were deactivated stay checked and labelled on edit.
-  const savedTargets =
+  const activeProgramPickerOptions = programs.map(toProgramOption);
+  const activeYearLevelPickerOptions = yearLevels.map(toYearLevelOption);
+
+  // Saved targets that were deactivated stay listed and labelled on edit.
+  // Programs carry ids only, so a deactivated saved program falls back to `#<id>`.
+  const savedPrograms =
     mode === 'edit' && event
-      ? event.targetYearLevels.map((id, index) => ({
+      ? (event.targetPrograms ?? []).map((id) => ({ id, name: `#${id}` }))
+      : [];
+  const savedYearLevels =
+    mode === 'edit' && event
+      ? (event.targetYearLevels ?? []).map((id, index) => ({
           id,
-          name: event.targetYearLevelNames[index] ?? String(id),
+          name: (event.targetYearLevelNames ?? [])[index] ?? String(id),
         }))
       : [];
+
+  const programChoices = withSavedOptions(
+    activeProgramPickerOptions,
+    savedPrograms,
+  ).map(toTargetOption);
   const yearLevelChoices = withSavedOptions(
-    yearLevels.map(toYearLevelOption),
-    savedTargets,
-  );
+    activeYearLevelPickerOptions,
+    savedYearLevels,
+  ).map(toTargetOption);
 
   const set =
     (field: keyof EventFormData) =>
@@ -100,7 +249,7 @@ export default function EventDialog({
       }}
     >
       {/* Dialog */}
-      <div className="bg-popover rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
+      <div className="bg-popover rounded-xl shadow-xl w-full max-w-md mx-4 p-6 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between mb-1">
           <div>
@@ -143,40 +292,30 @@ export default function EventDialog({
           </div>
 
           {/* Event Scope */}
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-3">
             <Label>Who is this event for?</Label>
-            <div className="grid grid-cols-2 gap-2 rounded-md border border-input p-3">
-              {yearLevelChoices.map(({ id, name }) => (
-                <label
-                  key={id}
-                  className="flex items-center gap-2 text-sm cursor-pointer select-none"
-                >
-                  <Checkbox
-                    checked={form.targetYearLevels.includes(id)}
-                    onCheckedChange={(checked) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        targetYearLevels: checked
-                          ? [...prev.targetYearLevels, id]
-                          : prev.targetYearLevels.filter((v) => v !== id),
-                      }))
-                    }
-                  />
-                  <span>{name}</span>
-                </label>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {form.targetYearLevels.length === 0
-                ? 'No year level selected — visible to all students.'
-                : `Restricted to ${form.targetYearLevels
-                    .map(
-                      (v) =>
-                        yearLevelChoices.find((o) => o.id === v)?.name ??
-                        String(v),
-                    )
-                    .join(', ')}.`}
-            </p>
+            <TargetMultiSelect
+              id="event-target-programs"
+              label="Programs"
+              placeholder="All programs"
+              options={programChoices}
+              activeOptions={activeProgramPickerOptions.map(toTargetOption)}
+              selected={form.targetPrograms}
+              onChange={(targetPrograms) =>
+                setForm((prev) => ({ ...prev, targetPrograms }))
+              }
+            />
+            <TargetMultiSelect
+              id="event-target-year-levels"
+              label="Year Levels"
+              placeholder="All year levels"
+              options={yearLevelChoices}
+              activeOptions={activeYearLevelPickerOptions.map(toTargetOption)}
+              selected={form.targetYearLevels}
+              onChange={(targetYearLevels) =>
+                setForm((prev) => ({ ...prev, targetYearLevels }))
+              }
+            />
           </div>
         </div>
 
