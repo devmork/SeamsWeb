@@ -23,6 +23,7 @@ import {
   toProgramOption,
   toYearLevelOption,
   withSavedOptions,
+  type PickerOption,
 } from '@/features/super-admin/programs-year-levels';
 
 interface EventDialogProps {
@@ -39,24 +40,16 @@ const EMPTY_FORM: EventFormData = {
   targetYearLevels: [],
 };
 
-interface TargetOption {
-  id: number;
-  label: string;
-}
-
-const toTargetOption = (option: {
-  id: number;
-  name: string;
-}): TargetOption => ({ id: option.id, label: option.name });
+const fallbackLabel = (id: number): string => `#${id}`;
 
 interface TargetMultiSelectProps {
   id: string;
   label: string;
   placeholder: string;
   /** All options listed in the popup, including saved deactivated ones. */
-  options: TargetOption[];
+  options: PickerOption[];
   /** Active options that select-all snapshots. */
-  activeOptions: TargetOption[];
+  activeOptions: PickerOption[];
   selected: number[];
   onChange: (ids: number[]) => void;
 }
@@ -73,15 +66,15 @@ function TargetMultiSelect({
   const anchorRef = useComboboxAnchor();
 
   // Keep saved selections (and their order) even if an id has no listed option.
-  const selectedOptions: TargetOption[] = selected.map(
+  const selectedOptions: PickerOption[] = selected.map(
     (selectedId) =>
       options.find((option) => option.id === selectedId) ?? {
         id: selectedId,
-        label: `#${selectedId}`,
+        name: fallbackLabel(selectedId),
       },
   );
 
-  const handleValueChange = (value: TargetOption[] | null) => {
+  const handleValueChange = (value: PickerOption[] | null) => {
     onChange((value ?? []).map((option) => option.id));
   };
 
@@ -126,16 +119,16 @@ function TargetMultiSelect({
         items={options}
         value={selectedOptions}
         onValueChange={handleValueChange}
-        itemToStringLabel={(option: TargetOption) => option.label}
-        isItemEqualToValue={(item: TargetOption, value: TargetOption) =>
+        itemToStringLabel={(option: PickerOption) => option.name}
+        isItemEqualToValue={(item: PickerOption, value: PickerOption) =>
           item.id === value.id
         }
       >
         <ComboboxChips ref={anchorRef}>
           <ComboboxValue>
-            {(value: TargetOption[]) =>
+            {(value: PickerOption[]) =>
               (value ?? []).map((option) => (
-                <ComboboxChip key={option.id}>{option.label}</ComboboxChip>
+                <ComboboxChip key={option.id}>{option.name}</ComboboxChip>
               ))
             }
           </ComboboxValue>
@@ -147,9 +140,9 @@ function TargetMultiSelect({
         <ComboboxContent anchor={anchorRef.current}>
           <ComboboxEmpty>No matches found.</ComboboxEmpty>
           <ComboboxList>
-            {(option: TargetOption) => (
+            {(option: PickerOption) => (
               <ComboboxItem key={option.id} value={option}>
-                {option.label}
+                {option.name}
               </ComboboxItem>
             )}
           </ComboboxList>
@@ -195,7 +188,7 @@ export default function EventDialog({
   // Programs carry ids only, so a deactivated saved program falls back to `#<id>`.
   const savedPrograms =
     mode === 'edit' && event
-      ? (event.targetPrograms ?? []).map((id) => ({ id, name: `#${id}` }))
+      ? (event.targetPrograms ?? []).map((id) => ({ id, name: fallbackLabel(id) }))
       : [];
   const savedYearLevels =
     mode === 'edit' && event
@@ -208,11 +201,11 @@ export default function EventDialog({
   const programChoices = withSavedOptions(
     activeProgramPickerOptions,
     savedPrograms,
-  ).map(toTargetOption);
+  );
   const yearLevelChoices = withSavedOptions(
     activeYearLevelPickerOptions,
     savedYearLevels,
-  ).map(toTargetOption);
+  );
 
   const set =
     (field: keyof EventFormData) =>
@@ -291,7 +284,7 @@ export default function EventDialog({
             )}
           </div>
 
-          {/* Event Scope */}
+          {/* Event targeting */}
           <div className="flex flex-col gap-3">
             <Label>Who is this event for?</Label>
             <TargetMultiSelect
@@ -299,7 +292,7 @@ export default function EventDialog({
               label="Programs"
               placeholder="All programs"
               options={programChoices}
-              activeOptions={activeProgramPickerOptions.map(toTargetOption)}
+              activeOptions={activeProgramPickerOptions}
               selected={form.targetPrograms}
               onChange={(targetPrograms) =>
                 setForm((prev) => ({ ...prev, targetPrograms }))
@@ -310,7 +303,7 @@ export default function EventDialog({
               label="Year Levels"
               placeholder="All year levels"
               options={yearLevelChoices}
-              activeOptions={activeYearLevelPickerOptions.map(toTargetOption)}
+              activeOptions={activeYearLevelPickerOptions}
               selected={form.targetYearLevels}
               onChange={(targetYearLevels) =>
                 setForm((prev) => ({ ...prev, targetYearLevels }))
