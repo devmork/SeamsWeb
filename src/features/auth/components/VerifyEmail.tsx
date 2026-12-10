@@ -128,6 +128,8 @@ export default function VerifyEmail() {
           <img
             src="/assets/logos/dmc-logo-normal.png"
             alt="DMC College Foundation Dipolog seal"
+            width={80}
+            height={80}
             className="h-20 w-20 object-contain"
           />
           <p className="text-sm text-muted-foreground">

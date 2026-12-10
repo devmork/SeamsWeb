@@ -26,6 +26,8 @@ export default function AuthLayout({ children, footer }: AuthLayoutProps) {
             <img
               src="/assets/logos/dmc-logo-normal.png"
               alt="DMC College Foundation Dipolog seal"
+              width={80}
+              height={80}
               className="h-20 w-20 object-contain"
             />
           </div>
