@@ -14,10 +14,10 @@ import {
 } from '@/components/ui/combobox';
 import type { PickerOption } from '@/features/super-admin/programs-year-levels';
 
-const fallbackLabel = (id: number): string => `#${id}`;
+export const fallbackLabel = (id: number): string => `#${id}`;
 
 /** Display label for an option; deactivated values stay selectable but flagged. */
-const optionLabel = (option: PickerOption): string =>
+export const optionLabel = (option: PickerOption): string =>
   option.isDeactivated ? `${option.name} (deactivated)` : option.name;
 
 export interface TargetMultiSelectProps {
