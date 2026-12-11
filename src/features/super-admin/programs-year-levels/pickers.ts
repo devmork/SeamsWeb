@@ -16,16 +16,23 @@ export const activeYearLevelsQuery = queryOptions({
 export interface PickerOption {
   id: number;
   name: string;
+  /** Present on report facets/pickers where deactivation state is known. */
+  isDeactivated?: boolean;
+  /** Year Level sort order, when known. */
+  sortOrder?: number;
 }
 
 export const toProgramOption = (program: AcademicProgram): PickerOption => ({
   id: program.programId,
   name: program.name,
+  isDeactivated: program.isDeactivated,
 });
 
 export const toYearLevelOption = (yearLevel: YearLevel): PickerOption => ({
   id: yearLevel.yearLevelId,
   name: yearLevel.name,
+  isDeactivated: yearLevel.isDeactivated,
+  sortOrder: yearLevel.sortOrder,
 });
 
 /**
