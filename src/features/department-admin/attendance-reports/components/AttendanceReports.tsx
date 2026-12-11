@@ -13,7 +13,7 @@ export default function AttendanceReports() {
         <TabsContent value="absence-report" keepMounted>
           <AbsenceReportTab />
         </TabsContent>
-        <TabsContent value="scan-log">
+        <TabsContent value="scan-log" keepMounted>
           <ScanLogTab />
         </TabsContent>
       </Tabs>

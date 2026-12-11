@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Event, EventFormData } from '@/shared/domain/events/event.type';
-import { TargetMultiSelect } from '@/shared/components/TargetMultiSelect';
+import {
+  TargetMultiSelect,
+  fallbackLabel,
+} from '@/shared/components/TargetMultiSelect';
 import {
   activeProgramsQuery,
   activeYearLevelsQuery,
@@ -27,8 +30,6 @@ const EMPTY_FORM: EventFormData = {
   targetPrograms: [],
   targetYearLevels: [],
 };
-
-const fallbackLabel = (id: number): string => `#${id}`;
 
 export default function EventDialog({
   open,

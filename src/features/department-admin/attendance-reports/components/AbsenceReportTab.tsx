@@ -1,18 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@/components/ui/combobox';
+import { Label } from '@/components/ui/label';
 import { ResponsiveTable } from '@/shared/components/ResponsiveTable';
-import { TargetMultiSelect } from '@/shared/components/TargetMultiSelect';
+import {
+  TargetMultiSelect,
+  fallbackLabel,
+  optionLabel,
+} from '@/shared/components/TargetMultiSelect';
 import { getAllEvents } from '@/shared/domain/events/services/EventService';
 import type { Event } from '@/shared/domain/events/event.type';
 import {
@@ -20,9 +25,7 @@ import {
   activeYearLevelsQuery,
   toProgramOption,
   toYearLevelOption,
-  type AcademicProgram,
   type PickerOption,
-  type YearLevel,
 } from '@/features/super-admin/programs-year-levels';
 import { errorMessage } from '@/lib/errorMessage';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
@@ -32,43 +35,20 @@ import type { AbsenceReportRow } from '../absence-report.types';
 import type { AbsenceReportExportSnapshot } from '../absence-report-export';
 import AbsenceReportPreviewDialog from './AbsenceReportPreviewDialog';
 
-/** Active picker options merged with report facets (deactivated values stay selectable). */
-function mergeProgramOptions(
+/**
+ * Active picker options merged by id with facet options (facets win on a
+ * shared id, so deactivated values stay selectable), then sorted.
+ */
+function mergeOptionsById(
   active: PickerOption[],
-  facets: AcademicProgram[],
+  facetOptions: PickerOption[],
+  compare: (a: PickerOption, b: PickerOption) => number,
 ): PickerOption[] {
   const byId = new Map(active.map((option) => [option.id, { ...option }]));
-  for (const facet of facets) {
-    byId.set(facet.programId, {
-      id: facet.programId,
-      name: facet.name,
-      isDeactivated: facet.isDeactivated,
-    });
+  for (const facet of facetOptions) {
+    byId.set(facet.id, { ...facet });
   }
-  return [...byId.values()].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-  );
-}
-
-function mergeYearLevelOptions(
-  active: PickerOption[],
-  facets: YearLevel[],
-): PickerOption[] {
-  const byId = new Map(active.map((option) => [option.id, { ...option }]));
-  for (const facet of facets) {
-    byId.set(facet.yearLevelId, {
-      id: facet.yearLevelId,
-      name: facet.name,
-      isDeactivated: facet.isDeactivated,
-      sortOrder: facet.sortOrder,
-    });
-  }
-  return [...byId.values()].sort(
-    (a, b) =>
-      (a.sortOrder ?? Number.MAX_SAFE_INTEGER) -
-        (b.sortOrder ?? Number.MAX_SAFE_INTEGER) ||
-      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-  );
+  return [...byId.values()].sort(compare);
 }
 
 /** Provenance label for a filter: selected option names, or the "All …" label when blank. */
@@ -81,8 +61,8 @@ function filterLabel(
   return selectedIds
     .map((id) => {
       const option = options.find((candidate) => candidate.id === id);
-      if (!option) return `#${id}`;
-      return option.isDeactivated ? `${option.name} (deactivated)` : option.name;
+      if (!option) return fallbackLabel(id);
+      return optionLabel(option);
     })
     .join(', ');
 }
@@ -136,16 +116,10 @@ export default function AbsenceReportTab() {
     })();
   }, []);
 
-  // Base UI's Select.Value renders the label from `items`, not the raw value.
-  const eventItems = useMemo(
-    () =>
-      Object.fromEntries(
-        events.map((event) => [String(event.eventId), event.title]),
-      ),
-    [events],
-  );
-
   const eventId = selectedEventId ? Number(selectedEventId) : null;
+
+  const selectedEvent =
+    eventId != null ? (events.find((event) => event.eventId === eventId) ?? null) : null;
 
   const reportQuery = useQuery({
     queryKey: ['absence-report', eventId, selectedProgramIds, selectedYearLevelIds],
@@ -156,6 +130,9 @@ export default function AbsenceReportTab() {
         selectedYearLevelIds,
       ),
     enabled: eventId != null && eventId > 0,
+    // Keep previous rows/facets during a refetch so a selected deactivated
+    // facet never flashes as a `#<id>` chip while options re-merge.
+    placeholderData: keepPreviousData,
   });
 
   const report = reportQuery.data;
@@ -170,12 +147,24 @@ export default function AbsenceReportTab() {
   );
 
   const programOptions = useMemo(
-    () => mergeProgramOptions(activeProgramOptions, report?.programFacets ?? []),
+    () =>
+      mergeOptionsById(
+        activeProgramOptions,
+        (report?.programFacets ?? []).map(toProgramOption),
+        (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+      ),
     [activeProgramOptions, report],
   );
   const yearLevelOptions = useMemo(
     () =>
-      mergeYearLevelOptions(activeYearLevelOptions, report?.yearLevelFacets ?? []),
+      mergeOptionsById(
+        activeYearLevelOptions,
+        (report?.yearLevelFacets ?? []).map(toYearLevelOption),
+        (a, b) =>
+          (a.sortOrder ?? Number.MAX_SAFE_INTEGER) -
+            (b.sortOrder ?? Number.MAX_SAFE_INTEGER) ||
+          a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+      ),
     [activeYearLevelOptions, report],
   );
 
@@ -191,6 +180,10 @@ export default function AbsenceReportTab() {
     setSelectedYearLevelIds([]);
   };
 
+  const handleEventSelect = (value: Event | null) => {
+    handleEventChange(value ? String(value.eventId) : null);
+  };
+
   const filtersDisabled = eventId == null;
 
   const exportDisabled = !selectedEventId || !report || report.rows.length === 0;
@@ -200,7 +193,6 @@ export default function AbsenceReportTab() {
   // snapshot only, with no additional report request.
   const handleExport = () => {
     if (!report || report.rows.length === 0) return;
-    const selectedEvent = events.find((event) => event.eventId === eventId);
     setExportSnapshot({
       departmentName: report.departmentName,
       eventTitle: report.eventTitle?.trim()
@@ -231,25 +223,33 @@ export default function AbsenceReportTab() {
             <Label htmlFor="absence-report-event">
               Event <span className="text-destructive">*</span>
             </Label>
-            <Select
-              items={eventItems}
-              value={selectedEventId}
-              onValueChange={handleEventChange}
+            <Combobox
+              items={events}
+              value={selectedEvent}
+              onValueChange={handleEventSelect}
+              itemToStringLabel={(event: Event) => event.title}
+              isItemEqualToValue={(item: Event, value: Event) =>
+                item.eventId === value.eventId
+              }
               disabled={loadingEvents}
             >
-              <SelectTrigger id="absence-report-event" className="w-full">
-                <SelectValue
-                  placeholder={loadingEvents ? 'Loading events…' : 'Choose an event'}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {events.map((event) => (
-                  <SelectItem key={event.eventId} value={String(event.eventId)}>
-                    {event.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <ComboboxInput
+                id="absence-report-event"
+                className="w-full"
+                placeholder={loadingEvents ? 'Loading events…' : 'Choose an event'}
+                disabled={loadingEvents}
+              />
+              <ComboboxContent>
+                <ComboboxEmpty>No events found.</ComboboxEmpty>
+                <ComboboxList>
+                  {(event: Event) => (
+                    <ComboboxItem key={event.eventId} value={event}>
+                      {event.title}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
           </div>
 
           <TargetMultiSelect
