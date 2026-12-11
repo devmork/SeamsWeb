@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { Eye, EyeOff, Mail } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, Eye, EyeOff, Mail } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Field,
@@ -19,6 +19,8 @@ import { logIn } from '@/features/auth/services/AuthService';
 import { authResponseToUser } from '@/features/auth/types';
 import { useAuthStore } from '@/features/auth/Stores/AuthStore';
 import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
+import { Spinner } from '@/components/ui/spinner';
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required'),
@@ -31,6 +33,10 @@ export default function LoginForm() {
   const navigate = useNavigate();
   const setUser = useAuthStore((s) => s.setUser);
   const [showPassword, setShowPassword] = useState(false);
+  const [pendingRole, setPendingRole] = useState<keyof typeof ROLE_HOME | null>(
+    null,
+  );
+  const [signInProgress, setSignInProgress] = useState(0);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -51,12 +57,32 @@ export default function LoginForm() {
       }
       setUser(user);
 
-      navigate({ to: ROLE_HOME[user.role] });
+      // Hold on the branded sign-in progress (Variant C), then navigate.
+      setPendingRole(user.role);
     },
     onError: () => {
       toast.error('Invalid email or password. Please try again.');
     },
   });
+
+  useEffect(() => {
+    if (!pendingRole) return;
+    const id = window.setInterval(() => {
+      setSignInProgress((p) => {
+        const next = p + (100 - p) * 0.08 + 1.2;
+        return next >= 100 ? 100 : next;
+      });
+    }, 30);
+    return () => window.clearInterval(id);
+  }, [pendingRole]);
+
+  useEffect(() => {
+    if (!pendingRole || signInProgress < 100) return;
+    const t = window.setTimeout(() => {
+      navigate({ to: ROLE_HOME[pendingRole] });
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [pendingRole, signInProgress, navigate]);
 
   const onSubmit = (values: LoginFormValues) => {
     loginMutation.mutate(values);
@@ -159,6 +185,33 @@ export default function LoginForm() {
       </form>
     </>
   );
+
+  if (pendingRole) {
+    const status =
+      signInProgress < 45
+        ? 'Signing you in'
+        : signInProgress < 100
+          ? 'Loading your workspace'
+          : 'Welcome back';
+    return (
+      <AuthLayout>
+        <div className="flex flex-col gap-3 py-6" aria-live="polite">
+          <div className="flex items-center gap-2.5">
+            {signInProgress >= 100 ? (
+              <CheckCircle2 className="size-4 text-emerald-600" aria-hidden />
+            ) : (
+              <Spinner className="text-primary" />
+            )}
+            <p className="text-sm font-medium text-foreground">{status}</p>
+            <span className="ml-auto text-xs font-medium tabular-nums text-muted-foreground">
+              {Math.round(signInProgress)}%
+            </span>
+          </div>
+          <Progress value={signInProgress} aria-label="Signing in" />
+        </div>
+      </AuthLayout>
+    );
+  }
 
   return <AuthLayout footer={footer}>{content}</AuthLayout>;
 }
