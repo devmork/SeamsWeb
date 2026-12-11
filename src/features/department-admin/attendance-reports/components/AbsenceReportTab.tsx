@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
@@ -23,9 +25,12 @@ import {
   type YearLevel,
 } from '@/features/super-admin/programs-year-levels';
 import { errorMessage } from '@/lib/errorMessage';
+import { useAuthStore } from '@/features/auth/Stores/AuthStore';
 import { absenceReportService } from '../services/AbsenceReportService';
 import { groupAbsenceRows } from '../absence-report-grouping';
 import type { AbsenceReportRow } from '../absence-report.types';
+import type { AbsenceReportExportSnapshot } from '../absence-report-export';
+import AbsenceReportPreviewDialog from './AbsenceReportPreviewDialog';
 
 /** Active picker options merged with report facets (deactivated values stay selectable). */
 function mergeProgramOptions(
@@ -66,6 +71,22 @@ function mergeYearLevelOptions(
   );
 }
 
+/** Provenance label for a filter: selected option names, or the "All …" label when blank. */
+function filterLabel(
+  selectedIds: number[],
+  options: PickerOption[],
+  allLabel: string,
+): string {
+  if (selectedIds.length === 0) return allLabel;
+  return selectedIds
+    .map((id) => {
+      const option = options.find((candidate) => candidate.id === id);
+      if (!option) return `#${id}`;
+      return option.isDeactivated ? `${option.name} (deactivated)` : option.name;
+    })
+    .join(', ');
+}
+
 const ROSTER_COLUMNS = [
   {
     id: 'student-id',
@@ -95,6 +116,9 @@ export default function AbsenceReportTab() {
   const [selectedEventId, setSelectedEventId] = useState('');
   const [selectedProgramIds, setSelectedProgramIds] = useState<number[]>([]);
   const [selectedYearLevelIds, setSelectedYearLevelIds] = useState<number[]>([]);
+  const [exportSnapshot, setExportSnapshot] =
+    useState<AbsenceReportExportSnapshot | null>(null);
+  const generatedByEmail = useAuthStore((state) => state.user?.email) ?? null;
 
   const { data: activePrograms = [] } = useQuery(activeProgramsQuery);
   const { data: activeYearLevels = [] } = useQuery(activeYearLevelsQuery);
@@ -169,54 +193,96 @@ export default function AbsenceReportTab() {
 
   const filtersDisabled = eventId == null;
 
+  const exportDisabled = !selectedEventId || !report || report.rows.length === 0;
+
+  // Freeze the already-fetched report (plus header labels and the generated
+  // instant) at Export-click time: the preview and the PDF render this
+  // snapshot only, with no additional report request.
+  const handleExport = () => {
+    if (!report || report.rows.length === 0) return;
+    const selectedEvent = events.find((event) => event.eventId === eventId);
+    setExportSnapshot({
+      departmentName: report.departmentName,
+      eventTitle: report.eventTitle?.trim()
+        ? report.eventTitle
+        : (selectedEvent?.title ?? null),
+      programFilterLabel: filterLabel(
+        selectedProgramIds,
+        programOptions,
+        'All programs',
+      ),
+      yearLevelFilterLabel: filterLabel(
+        selectedYearLevelIds,
+        yearLevelOptions,
+        'All year levels',
+      ),
+      countedSessions: report.countedSessions,
+      groups,
+      generatedAt: new Date(),
+      generatedByEmail,
+    });
+  };
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="absence-report-event">
-            Event <span className="text-destructive">*</span>
-          </Label>
-          <Select
-            items={eventItems}
-            value={selectedEventId}
-            onValueChange={handleEventChange}
-            disabled={loadingEvents}
-          >
-            <SelectTrigger id="absence-report-event" className="w-full">
-              <SelectValue
-                placeholder={loadingEvents ? 'Loading events…' : 'Choose an event'}
-              />
-            </SelectTrigger>
-            <SelectContent>
-              {events.map((event) => (
-                <SelectItem key={event.eventId} value={String(event.eventId)}>
-                  {event.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div className="flex flex-wrap items-end gap-4 md:flex-nowrap">
+        <div className="grid min-w-0 flex-1 basis-full gap-4 md:basis-0 md:grid-cols-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="absence-report-event">
+              Event <span className="text-destructive">*</span>
+            </Label>
+            <Select
+              items={eventItems}
+              value={selectedEventId}
+              onValueChange={handleEventChange}
+              disabled={loadingEvents}
+            >
+              <SelectTrigger id="absence-report-event" className="w-full">
+                <SelectValue
+                  placeholder={loadingEvents ? 'Loading events…' : 'Choose an event'}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {events.map((event) => (
+                  <SelectItem key={event.eventId} value={String(event.eventId)}>
+                    {event.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <TargetMultiSelect
+            id="absence-report-programs"
+            label="Programs"
+            placeholder="All programs"
+            options={programOptions}
+            activeOptions={activeProgramOptions}
+            selected={selectedProgramIds}
+            onChange={setSelectedProgramIds}
+            disabled={filtersDisabled}
+          />
+          <TargetMultiSelect
+            id="absence-report-years"
+            label="Year Levels"
+            placeholder="All year levels"
+            options={yearLevelOptions}
+            activeOptions={activeYearLevelOptions}
+            selected={selectedYearLevelIds}
+            onChange={setSelectedYearLevelIds}
+            disabled={filtersDisabled}
+          />
         </div>
 
-        <TargetMultiSelect
-          id="absence-report-programs"
-          label="Programs"
-          placeholder="All programs"
-          options={programOptions}
-          activeOptions={activeProgramOptions}
-          selected={selectedProgramIds}
-          onChange={setSelectedProgramIds}
-          disabled={filtersDisabled}
-        />
-        <TargetMultiSelect
-          id="absence-report-years"
-          label="Year Levels"
-          placeholder="All year levels"
-          options={yearLevelOptions}
-          activeOptions={activeYearLevelOptions}
-          selected={selectedYearLevelIds}
-          onChange={setSelectedYearLevelIds}
-          disabled={filtersDisabled}
-        />
+        <Button
+          type="button"
+          onClick={handleExport}
+          disabled={exportDisabled}
+          className="w-full sm:w-auto"
+        >
+          <Download />
+          Export
+        </Button>
       </div>
 
       {eventsError ? (
@@ -275,6 +341,11 @@ export default function AbsenceReportTab() {
           ))}
         </div>
       )}
+
+      <AbsenceReportPreviewDialog
+        snapshot={exportSnapshot}
+        onClose={() => setExportSnapshot(null)}
+      />
     </div>
   );
 }
