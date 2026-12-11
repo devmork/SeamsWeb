@@ -52,9 +52,7 @@ export function downloadAbsenceReportPdf(snapshot: AbsenceReportExportSnapshot):
     ensureSpace(18);
     writeWrapped(`${label}: ${value}`, 10, 15);
   }
-  y += 4;
-
-  y += 10;
+  y += 14;
 
   // Grouped tables. Headings are kept with the start of their table so a
   // Program/Year heading is never orphaned at the bottom of a page.

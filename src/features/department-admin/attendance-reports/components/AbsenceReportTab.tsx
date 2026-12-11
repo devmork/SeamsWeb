@@ -180,13 +180,15 @@ export default function AbsenceReportTab() {
     setSelectedYearLevelIds([]);
   };
 
-  const handleEventSelect = (value: Event | null) => {
-    handleEventChange(value ? String(value.eventId) : null);
-  };
-
   const filtersDisabled = eventId == null;
 
-  const exportDisabled = !selectedEventId || !report || report.rows.length === 0;
+  // While placeholder data from the previous selection is showing, Export
+  // stays disabled so a snapshot can never freeze the stale report.
+  const exportDisabled =
+    !selectedEventId ||
+    !report ||
+    report.rows.length === 0 ||
+    reportQuery.isPlaceholderData;
 
   // Freeze the already-fetched report (plus header labels and the generated
   // instant) at Export-click time: the preview and the PDF render this
@@ -225,7 +227,9 @@ export default function AbsenceReportTab() {
             <Combobox
               items={events}
               value={selectedEvent}
-              onValueChange={handleEventSelect}
+              onValueChange={(value) =>
+                handleEventChange(value ? String(value.eventId) : null)
+              }
               itemToStringLabel={(event: Event) => event.title}
               isItemEqualToValue={(item: Event, value: Event) =>
                 item.eventId === value.eventId
