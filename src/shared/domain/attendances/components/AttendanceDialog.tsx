@@ -163,7 +163,7 @@ export default function AttendanceDialog({
               onValueChange={(v) => setField('logType', v ?? '')}
             >
               <SelectTrigger
-                className={errors.logType ? 'border-destructive' : ''}
+                className={`w-full ${errors.logType ? 'border-destructive' : ''}`}
               >
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
