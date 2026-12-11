@@ -208,7 +208,6 @@ export default function AbsenceReportTab() {
         yearLevelOptions,
         'All year levels',
       ),
-      countedSessions: report.countedSessions,
       groups,
       generatedAt: new Date(),
       generatedByEmail,

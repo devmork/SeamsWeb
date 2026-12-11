@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dialog';
 import {
   buildProvenanceLines,
-  formatCountedSession,
   type AbsenceReportExportSnapshot,
 } from '../absence-report-export';
 
@@ -66,7 +65,6 @@ export default function AbsenceReportPreviewDialog({
   };
 
   const provenanceLines = snapshot ? buildProvenanceLines(snapshot) : [];
-  const sessionsCountedLine = provenanceLines[provenanceLines.length - 1];
 
   return (
     <Dialog open={snapshot != null} onOpenChange={handleOpenChange}>
@@ -82,27 +80,9 @@ export default function AbsenceReportPreviewDialog({
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
             <div className="flex flex-col gap-4">
               <dl className="flex flex-col gap-1.5 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
-                {provenanceLines.slice(0, -1).map((line) => (
+                {provenanceLines.map((line) => (
                   <ProvenanceRow key={line.label} label={line.label} value={line.value} />
                 ))}
-                <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-                  <dt className="shrink-0 font-medium text-muted-foreground sm:w-36">
-                    {sessionsCountedLine.label}: {sessionsCountedLine.value}
-                  </dt>
-                  <dd className="min-w-0">
-                    {snapshot.countedSessions.length > 0 ? (
-                      <ul className="list-disc ps-5">
-                        {snapshot.countedSessions.map((session) => (
-                          <li key={session.attendanceId} className="break-words">
-                            {formatCountedSession(session)}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span>None (no ended Sessions)</span>
-                    )}
-                  </dd>
-                </div>
               </dl>
 
               {snapshot.groups.map((program) => (

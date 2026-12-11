@@ -3,7 +3,6 @@ import autoTable from 'jspdf-autotable';
 import {
   absenceReportFilename,
   buildProvenanceLines,
-  formatCountedSession,
   type AbsenceReportExportSnapshot,
 } from './absence-report-export';
 
@@ -12,7 +11,7 @@ import {
  * downloads it. Imported lazily (dynamic `import()` on Download) so the
  * PDF libraries stay out of the initial bundle.
  *
- * Layout: same provenance header and counted-Sessions list as the preview,
+ * Layout: same provenance header as the preview,
  * then one table per Year Level group under its Program heading, showing
  * only Student ID Number / Full Name / Total Absences, in the grouped
  * order from #107. Tables break across pages with the column header
@@ -55,15 +54,6 @@ export function downloadAbsenceReportPdf(snapshot: AbsenceReportExportSnapshot):
   }
   y += 4;
 
-  if (snapshot.countedSessions.length > 0) {
-    for (const session of snapshot.countedSessions) {
-      ensureSpace(15);
-      writeWrapped(`- ${formatCountedSession(session)}`, 10, 15);
-    }
-  } else {
-    ensureSpace(15);
-    writeWrapped('- None (no ended Sessions)', 10, 15);
-  }
   y += 10;
 
   // Grouped tables. Headings are kept with the start of their table so a
